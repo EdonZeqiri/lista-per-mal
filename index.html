@@ -79,7 +79,6 @@ svg.i{flex:none;display:block}
 .l{flex:1;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
 .pill{padding:0;display:inline-flex;align-items:center;text-align:start;max-width:100%}
 .pill span{background:var(--c);color:var(--t);border-radius:16px;padding:4px 12px;overflow-wrap:anywhere}
-.plus{padding:0 6px;color:var(--soft);font-size:15px;white-space:nowrap}
 .tick{flex:none;width:44px;padding:0;display:grid;place-items:center end}
 .nm.all,.got .pill span{text-decoration:line-through;color:var(--soft)}
 .got .pill span{background:#d9d9cf}
@@ -126,7 +125,7 @@ label input{margin-top:6px}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CATS=['Ushqimi','Pije','Snacks','Për fëmijët','Kafe dhe çaj','Të tjera'];
+const CATS=['Ushqimi','Pije','Snacks','Për fëmijët','Kafe dhe çaj','Të tjera','Çka me marrë prej shpisë'];
 let db=null,items=null,claims=null,view='all',form=null,del=false,undoFn=null,tt;
 const store={get(){try{return localStorage.getItem('emri')||''}catch{return ''}},set(v){try{localStorage.setItem('emri',v)}catch{}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -154,7 +153,7 @@ function row(i){
   const cs=of(i.id);
   if(del)return `<li><div class="r"><div class="l"><span class="nm">${esc(i.name)}</span>${cs.map(c=>`<button class="pill" style="${sty(c)}" data-rmc="${esc(c.id)}" aria-label="Hiqe ${esc(c.who)} nga ${esc(i.name)}"><span>${esc(withQty(c.who,c.qty))} ×</span></button>`).join('')}</div>${bin('rmi',i.id,i.name)}</div></li>`;
   if(!cs.length)return `<li><button class="free" data-take="${esc(i.id)}"><b>${esc(i.name)}</b><span>E marr unë</span>${PLUS}</button></li>`;
-  return `<li>${cs.map((c,n)=>`<div class="r ${c.got?'got':''}"><div class="l">${n?'':`<button class="nm ${cs.every(x=>x.got)?'all':''}" data-take="${esc(i.id)}" aria-label="${esc(i.name)}, edhe unë marr">${esc(i.name)}</button>`}${pill(c,withQty(c.who,c.qty))}${n===cs.length-1?`<button class="plus" data-take="${esc(i.id)}" aria-label="Edhe unë marr: ${esc(i.name)}">+ edhe unë</button>`:''}</div>${tick(c,i.name+', '+c.who)}</div>`).join('')}</li>`;
+  return `<li>${cs.map((c,n)=>`<div class="r ${c.got?'got':''}"><div class="l">${n?'':`<button class="nm ${cs.every(x=>x.got)?'all':''}" data-take="${esc(i.id)}" aria-label="${esc(i.name)}, edhe unë marr">${esc(i.name)}</button>`}${pill(c,withQty(c.who,c.qty))}</div>${tick(c,i.name+', '+c.who)}</div>`).join('')}</li>`;
 }
 const withQty=(a,q)=>q?a+' · '+q:a;
 
@@ -174,7 +173,7 @@ function draw(){
       const all=items.filter(i=>i.cat===cat),l=view==='open'?all.filter(i=>!of(i.id).length):all;
       if(view==='open'&&!l.length)return '';
       const n=all.filter(i=>of(i.id).length).length;
-      return `<section><h2 class="${n<all.length?'miss':''}">${esc(cat)}<small>${n}/${all.length}</small></h2><ul>${l.map(row).join('')}</ul>${view==='all'&&!del?`<button class="add" data-add="${esc(cat)}">+ Shto artikull</button>`:''}</section>`}).join('')||'<p id="note">Nuk mungon asgjë. Çdo artikull e ka dikë që e blen.</p>';
+      return `<section><h2 class="${n<all.length?'miss':''}">${esc(cat)}<small>${all.length?n+'/'+all.length:''}</small></h2><ul>${l.map(row).join('')}</ul>${view==='all'&&!del?`<button class="add" data-add="${esc(cat)}">+ Shto artikull</button>`:''}</section>`}).join('')||'<p id="note">Nuk mungon asgjë. Çdo artikull e ka dikë që e blen.</p>';
   }
   const a=document.activeElement?.closest?.('#list button'),d=a&&Object.entries(a.dataset)[0];
   $('list').innerHTML=h;
@@ -192,7 +191,7 @@ const strip=({id,...d})=>d;
 function open(fm,vals){
   form=fm;const c=fm.kind==='claim';
   const ex=fm.id&&(c?claims:items).find(x=>x.id===fm.id);
-  $('dt').textContent=c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':'Artikull i ri te '+fm.cat;
+  $('dt').textContent=c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':`Artikull i ri te “${fm.cat}”`;
   $('l-item').hidden=c;$('l-who').hidden=$('l-qty').hidden=!c;$('del').hidden=!ex;$('ren').hidden=!(c&&!ex);
   $('i-item').value=vals?.[0]??(c?'':ex?.name||'');
   $('i-who').value=vals?.[1]??(ex&&c?ex.who:store.get());
