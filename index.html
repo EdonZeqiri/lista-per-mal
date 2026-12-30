@@ -30,12 +30,14 @@ input{width:100%;height:50px;border:1.5px solid var(--ink);border-radius:14px;pa
 header .wrap{padding-top:24px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:clamp(28px,7vw,44px)}
-#copy{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;background:var(--ink);color:#fff}
+.acts{display:flex;gap:8px;flex:none}
+#edit[aria-pressed=true]{background:var(--red)}
+#copy,#edit{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;background:var(--ink);color:#fff}
 #count{margin:4px 0 0;color:var(--soft)}
 header .pic{display:block;width:100%;height:clamp(130px,24vw,230px);border-radius:22px;margin-top:18px}
 </style>
 <header><div class="wrap">
-<div class="top"><h1>Lista për Batllavë</h1><button id="copy" aria-label="Kopjo listën për WhatsApp" title="Kopjo për WhatsApp"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M13 7V5.500A2.500 2.500 0 0 0 10.500 3h-5A2.500 2.500 0 0 0 3 5.500v5A2.500 2.500 0 0 0 5.500 13H7"/></svg></button></div>
+<div class="top"><h1>Lista për Batllavë</h1><div class="acts"><button id="edit" aria-pressed="false" aria-label="Fshi nga lista" title="Fshi nga lista"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.9 12.500h9.200L17.500 7M10.300 10.800v5M13.700 10.800v5"/></svg></button><button id="copy" aria-label="Kopjo listën për WhatsApp" title="Kopjo për WhatsApp"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M13 7V5.500A2.500 2.500 0 0 0 10.500 3h-5A2.500 2.500 0 0 0 3 5.500v5A2.500 2.500 0 0 0 5.500 13H7"/></svg></button></div></div>
 <p id="count" aria-live="polite">Po hapet lista…</p>
 <svg class="pic" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><linearGradient id="gs" x2="0" y2="1"><stop stop-color="#79c0ee"/><stop offset=".5" stop-color="#dff2fb"/></linearGradient><linearGradient id="gl" x2="0" y2="1"><stop stop-color="#9ccbe0"/><stop offset="1" stop-color="#4c8fb0"/></linearGradient>
@@ -81,8 +83,12 @@ svg.i{flex:none;display:block}
 .tick{flex:none;width:44px;padding:0;display:grid;place-items:center end}
 .nm.all,.got .pill span{text-decoration:line-through;color:var(--soft)}
 .got .pill span{background:#d9d9cf}
-.got .tick{color:#77776e}
+.got .tick:not(.trash){color:#77776e}
 .add{padding:0;margin-top:4px;color:var(--soft);border-radius:6px}
+#hint{display:flex;align-items:center;gap:14px;padding-block:6px 10px}
+#hint p{margin:0;flex:1;max-width:52ch;color:var(--red);font-size:16px}
+#hint button{flex:none}
+.trash{color:var(--red)}
 #note{grid-column:1/-1;margin:0;font-size:19px;max-width:50ch}
 dialog{width:min(430px,calc(100vw - 24px));border:0;border-radius:26px;padding:24px;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0a0a0a99}
@@ -100,6 +106,7 @@ label input{margin-top:6px}
 <div id="bar"><div class="wrap">
 <div id="tabs" role="group" aria-label="Pamja"><button id="t-all" data-v="all">Krejt lista</button><button id="t-open" data-v="open">Çka mungon</button><button id="t-who" data-v="who">Sipas emrit</button></div>
 </div></div>
+<div id="hint" class="wrap" hidden><p>Shtyp koshin për ta fshirë krejt artikullin, ose × te emri për ta hequr vetëm atë person.</p><button id="done" class="main">Përfundo</button></div>
 <main id="list" class="wrap"><p id="note">Po hapet lista…</p></main>
 
 <dialog id="dlg" aria-labelledby="dt"><form id="f">
@@ -120,7 +127,7 @@ label input{margin-top:6px}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=['Ushqimi','Pije','Snacks','Për fëmijët','Kafe dhe çaj','Të tjera'];
-let db=null,items=null,claims=null,view='all',form=null,undoFn=null,tt;
+let db=null,items=null,claims=null,view='all',form=null,del=false,undoFn=null,tt;
 const store={get(){try{return localStorage.getItem('emri')||''}catch{return ''}},set(v){try{localStorage.setItem('emri',v)}catch{}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const of=id=>claims.filter(c=>c.item===id);
@@ -138,11 +145,14 @@ let color=new Map(); // ngjyra sipas radhës kur personi u shfaq së pari
 const sty=c=>{const [b,t]=COL[(color.get(key(c.who))||0)%COL.length];return `--c:${b};--t:${t}`};
 const CHECK='<svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg>';
 const DONE='<svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.400" fill="currentColor"/><path d="m8 12.300 2.700 2.700L16 9.500" stroke="#e9e9e0"/></svg>';
+const TRASH='<svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.9 12.500h9.200L17.500 7M10.300 10.800v5M13.700 10.800v5"/></svg>';
 const PLUS='<svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 8v8M8 12h8"/></svg>';
 const tick=(c,label)=>`<button class="tick" role="checkbox" aria-checked="${!!c.got}" aria-label="E blerë: ${esc(label)}" data-tick="${esc(c.id)}">${c.got?DONE:CHECK}</button>`;
 const pill=(c,t)=>`<button class="pill" style="${sty(c)}" data-edit="${esc(c.id)}"><span>${esc(t)}</span></button>`;
+const bin=(k,id,label)=>`<button class="tick trash" data-${k}="${esc(id)}" aria-label="Fshi: ${esc(label)}">${TRASH}</button>`;
 function row(i){
   const cs=of(i.id);
+  if(del)return `<li><div class="r"><div class="l"><span class="nm">${esc(i.name)}</span>${cs.map(c=>`<button class="pill" style="${sty(c)}" data-rmc="${esc(c.id)}" aria-label="Hiqe ${esc(c.who)} nga ${esc(i.name)}"><span>${esc(withQty(c.who,c.qty))} ×</span></button>`).join('')}</div>${bin('rmi',i.id,i.name)}</div></li>`;
   if(!cs.length)return `<li><button class="free" data-take="${esc(i.id)}"><b>${esc(i.name)}</b><span>E marr unë</span>${PLUS}</button></li>`;
   return `<li>${cs.map((c,n)=>`<div class="r ${c.got?'got':''}"><div class="l">${n?'':`<button class="nm ${cs.every(x=>x.got)?'all':''}" data-take="${esc(i.id)}" aria-label="${esc(i.name)}, edhe unë marr">${esc(i.name)}</button>`}${pill(c,withQty(c.who,c.qty))}${n===cs.length-1?`<button class="plus" data-take="${esc(i.id)}" aria-label="Edhe unë marr: ${esc(i.name)}">+ edhe unë</button>`:''}</div>${tick(c,i.name+', '+c.who)}</div>`).join('')}</li>`;
 }
@@ -150,6 +160,7 @@ const withQty=(a,q)=>q?a+' · '+q:a;
 
 function draw(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  document.querySelector('#hint p').textContent=view==='who'?'Shtyp koshin për t’ia hequr artikullin atij personi. Artikulli mbetet në listë.':'Shtyp koshin për ta fshirë krejt artikullin, ose × te emri për ta hequr vetëm atë person.';
   if(!items||!claims)return;
   const taken=items.filter(i=>of(i.id).length).length,left=items.length-taken;
   $('count').textContent=!items.length?'Lista është e zbrazët':left?`${taken} nga ${items.length} artikuj janë marrë përsipër`:'Krejt artikujt janë marrë përsipër';
@@ -157,13 +168,13 @@ function draw(){
   color=new Map();for(const c of claims){const k=key(c.who);if(!color.has(k))color.set(k,color.size)}
   let h='';
   if(view==='who'){
-    h=people().map(p=>`<section><h2><span class="pill" style="${sty(p.cs[0])}"><span>${esc(p.who)}</span></span><small>${p.cs.filter(c=>c.got).length}/${p.cs.length} të blera</small></h2><ul>${p.cs.map(c=>`<li><div class="r ${c.got?'got':''}"><div class="l"><button class="nm ${c.got?'all':''}" data-edit="${esc(c.id)}">${esc(withQty(item(c.item).name,c.qty))}</button></div>${tick(c,item(c.item).name)}</div></li>`).join('')}</ul></section>`).join('')||'<p id="note">Askush s’ka marrë asgjë ende. Te “Krejt lista” shtyp artikullin që po e merr.</p>';
+    h=people().map(p=>`<section><h2><span class="pill" style="${sty(p.cs[0])}"><span>${esc(p.who)}</span></span><small>${p.cs.filter(c=>c.got).length}/${p.cs.length} të blera</small></h2><ul>${p.cs.map(c=>`<li><div class="r ${c.got?'got':''}"><div class="l"><button class="nm ${c.got?'all':''}" data-edit="${esc(c.id)}">${esc(withQty(item(c.item).name,c.qty))}</button></div>${del?bin('rmc',c.id,item(c.item).name+', '+c.who):tick(c,item(c.item).name)}</div></li>`).join('')}</ul></section>`).join('')||'<p id="note">Askush s’ka marrë asgjë ende. Te “Krejt lista” shtyp artikullin që po e merr.</p>';
   }else{
     h=cats().map(cat=>{
       const all=items.filter(i=>i.cat===cat),l=view==='open'?all.filter(i=>!of(i.id).length):all;
       if(view==='open'&&!l.length)return '';
       const n=all.filter(i=>of(i.id).length).length;
-      return `<section><h2 class="${n<all.length?'miss':''}">${esc(cat)}<small>${n}/${all.length}</small></h2><ul>${l.map(row).join('')}</ul>${view==='all'?`<button class="add" data-add="${esc(cat)}">+ Shto artikull</button>`:''}</section>`}).join('')||'<p id="note">Nuk mungon asgjë. Çdo artikull e ka dikë që e blen.</p>';
+      return `<section><h2 class="${n<all.length?'miss':''}">${esc(cat)}<small>${n}/${all.length}</small></h2><ul>${l.map(row).join('')}</ul>${view==='all'&&!del?`<button class="add" data-add="${esc(cat)}">+ Shto artikull</button>`:''}</section>`}).join('')||'<p id="note">Nuk mungon asgjë. Çdo artikull e ka dikë që e blen.</p>';
   }
   const a=document.activeElement?.closest?.('#list button'),d=a&&Object.entries(a.dataset)[0];
   $('list').innerHTML=h;
@@ -207,14 +218,17 @@ $('f').addEventListener('submit',async e=>{
   $('save').disabled=false;
   if(ok)$('dlg').close();
 });
-$('del').onclick=async()=>{
-  const fm=form,c=fm.kind==='claim',x=(c?claims:items).find(y=>y.id===fm.id);
-  if(!x)return $('dlg').close();
-  const gone=c?[]:of(x.id),p=(c?'claims/':'items/')+x.id;
-  $('dlg').close();
+async function remove(c,id){ // c: vetëm shënimi i një personi, përndryshe krejt artikulli
+  const x=(c?claims:items).find(y=>y.id===id);
+  if(!x)return;
+  const gone=c?[]:of(x.id),p=(c?'claims/':'items/')+x.id,who=gone.map(g=>g.who).join(', ');
   if(await run(async()=>{for(const g of gone)await db.doc('claims/'+g.id).delete();await db.doc(p).delete()}))
-    toast(c?`U fshi: ${x.who}`:`U fshi: ${x.name}`,()=>run(async()=>{await db.doc(p).set(strip(x));for(const g of gone)await db.doc('claims/'+g.id).set(strip(g))}));
-};
+    toast(c?`U hoq: ${x.who}, ${item(x.item)?.name||''}`:`U fshi: ${x.name}${who?' ('+who+')':''}`,()=>run(async()=>{await db.doc(p).set(strip(x));for(const g of gone)await db.doc('claims/'+g.id).set(strip(g))}));
+}
+$('del').onclick=()=>{const fm=form;$('dlg').close();remove(fm.kind==='claim',fm.id)};
+const setDel=v=>{del=v;$('edit').setAttribute('aria-pressed',v);$('hint').hidden=!v;draw()};
+$('edit').onclick=()=>setDel(!del);
+$('done').onclick=()=>setDel(false);
 $('ren').onclick=()=>open({kind:'item',id:form.item});
 $('cancel').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>form=null);
@@ -222,7 +236,9 @@ $('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;draw()}};
 $('list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.take)open({kind:'claim',item:d.take});
+  if(d.rmi){b.disabled=true;remove(false,d.rmi).then(()=>b.disabled=false)}
+  else if(d.rmc&&del){b.disabled=true;remove(true,d.rmc).then(()=>b.disabled=false)}
+  else if(d.take)open({kind:'claim',item:d.take});
   else if(d.edit){const c=claims.find(x=>x.id===d.edit);if(c)open({kind:'claim',id:c.id,item:c.item})}
   else if(d.add)open({kind:'item',cat:d.add});
   else if(d.tick){const c=claims.find(x=>x.id===d.tick);if(c)run(()=>db.doc('claims/'+c.id).update({got:!c.got}))}
