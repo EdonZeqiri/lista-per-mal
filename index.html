@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lista për Batllavë</title>
+<meta name="description" content="Kush çka po blen për Batllavë">
+<meta property="og:title" content="Lista për Batllavë">
+<meta property="og:description" content="Shkruaj emrin dhe sasinë te artikulli që po e merr ti.">
+<meta property="og:image" content="https://edonzeqiri.github.io/lista-per-mal/og.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1d26);--ink:light-dark(#10262f,#eaf3f5);--soft:light-dark(#54676f,#a3b7be);--line:light-dark(#d9e1e3,#24404c);--field:light-dark(#fff,#12303c);--sky:#1d4a2b;--hot:light-dark(#c8371c,#ff8a66);--hotink:light-dark(#fff,#2a0c04);--mine:light-dark(#fde6da,#4a2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Gabarito,Figtree,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;background:none}
+input{width:100%;height:48px;border:1px solid var(--soft);border-radius:10px;padding:0 14px;background:var(--field)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.main{background:var(--hot);color:var(--hotink)}
+.wrap{max-width:1100px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:relative;background:#79c0ee;color:#0c2a1a;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .wrap{position:relative;padding-top:26px;padding-bottom:clamp(210px,28vw,300px)}
+h1{font-size:clamp(36px,7vw,52px)}
+#count{margin:6px 0 0;font-size:18px;font-weight:600}
+</style>
+<header>
+<svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="gs" x2="0" y2="1"><stop stop-color="#79c0ee"/><stop offset=".5" stop-color="#dff2fb"/></linearGradient><linearGradient id="gl" x2="0" y2="1"><stop stop-color="#9ccbe0"/><stop offset="1" stop-color="#4c8fb0"/></linearGradient>
+<pattern id="pt" width="34" height="26" patternUnits="userSpaceOnUse"><path d="M2 14a8 8 0 0 1 16 0zM19 26a8 8 0 0 1 15 0z" fill="#fff" opacity=".09"/><path d="M2 14h16q-8 8-16 0zM19 13q7 7 15 0v-2H19z" fill="#06200c" opacity=".2"/></pattern></defs>
+<path d="M0 0h1200v460H0z" fill="url(#gs)"/><g fill="#fff"><path transform="translate(660 132) scale(0.6)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/><path transform="translate(790 40) scale(1.25)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/><path transform="translate(1010 110) scale(0.9)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/></g>
+<path d="M0 205Q110 165 230 186T470 180 690 190 900 168 1200 196V330H0Z" fill="#7fa9b5"/>
+<path d="M0 232Q130 190 280 214T540 206Q640 216 720 206T960 190Q1090 176 1200 216V360H0Z" fill="#5c946f"/>
+<path d="M0 232Q130 190 280 214L330 250 180 262 0 290Z" fill="#c3b25a" opacity=".55"/>
+<path d="M520 262Q600 244 590 230 640 226 652 240 668 258 760 262 900 272 1200 276V330H520Z" fill="url(#gl)"/>
+<path d="M652 262Q720 214 810 208 880 180 960 212 1060 200 1200 236V282Q1010 268 900 274 760 270 652 262Z" fill="#3f8146"/><path d="M960 212Q1000 246 1080 276L1200 282V236Q1060 200 960 212Z" fill="#2f6c3c"/>
+<path d="M0 262Q190 222 350 246T600 258L640 300 560 460H0Z" fill="#3c8040"/><path d="M0 262Q190 222 350 246T600 258L640 300 560 460H0Z" fill="url(#pt)"/>
+<path d="M330 300Q520 262 700 280 860 300 850 460H300Q420 380 330 300Z" fill="#7cbb45"/>
+<path d="M745 290Q860 262 990 292T1200 296V460H770Q830 360 745 290Z" fill="#2b6a35"/><path d="M745 290Q860 262 990 292T1200 296V460H770Q830 360 745 290Z" fill="url(#pt)"/>
+<path d="M455 460Q600 380 628 326 638 300 590 296L500 300V291L600 284Q672 286 658 332 632 396 545 460Z" fill="#8d9296"/><path d="M500 460Q616 386 643 330 652 298 600 290" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="12 9"/>
+<path d="M728 460Q776 390 752 330 742 302 676 292" fill="none" stroke="#d9d3c4" stroke-width="7"/>
+<path d="M0 330Q170 290 320 322 440 340 450 400 440 440 400 460H0Z" fill="#235c30"/><path d="M0 330Q170 290 320 322 440 340 450 400 440 440 400 460H0Z" fill="url(#pt)"/>
+<path d="M396 300H560L580 308H410Z" fill="#4c8a35"/><path d="M400 232H505V302H400Z" fill="#fbfaf6"/><path d="M505 232 540 238V300L505 302Z" fill="#c9d0d2"/><path d="M394 226H508L546 233V239L508 233H394Z" fill="#e4e6e4"/><path d="M425 214H475V226H425Z" fill="#dfe3e2"/><g fill="#3d5966"><path d="M412 240h13v9h-13z"/><path d="M432 240h13v9h-13z"/><path d="M452 240h13v9h-13z"/><path d="M472 240h13v9h-13z"/><path d="M492 240h13v9h-13z"/><path d="M412 257h13v9h-13z"/><path d="M432 257h13v9h-13z"/><path d="M452 257h13v9h-13z"/><path d="M472 257h13v9h-13z"/><path d="M492 257h13v9h-13z"/><path d="M412 274h13v9h-13z"/><path d="M432 274h13v9h-13z"/><path d="M452 274h13v9h-13z"/><path d="M472 274h13v9h-13z"/><path d="M492 274h13v9h-13z"/><path d="M512 243l22 4v8l-22-3zM512 260l22 3v8l-22-2zM512 277l22 1v8l-22-1z"/></g><path d="M400 291H520V303H400Z" fill="#3a4147"/><path d="M408 294h20v7h-20zM434 294h20v7h-20zM460 294h20v7h-20z" fill="#ffd98a"/>
+<g transform="translate(692 300) scale(0.34)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g><g transform="translate(706 320) scale(0.42)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g><g transform="translate(714 346) scale(0.52)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g><g transform="translate(712 381) scale(0.64)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g><g transform="translate(696 428) scale(0.8)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g></svg>
+<div class="wrap"><h1>Lista për Batllavë</h1><p id="count" aria-live="polite">Po hapet lista…</p></div>
+</header>
+<style>
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+#bar .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-block:10px}
+#tabs{display:flex;flex:1 1 300px;gap:4px}
+#tabs button{flex:1;padding:0 8px;color:var(--soft);white-space:nowrap}
+#tabs [aria-pressed=true]{background:var(--sky);color:#fff}
+#copy{border:1px solid var(--soft);flex:1 0 auto}
+@media(min-width:700px){#tabs button,#copy{flex:none}}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 48px;padding-block:28px 96px;align-items:start}
+h2{font-size:26px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+h2 small{font:500 15px Figtree,sans-serif;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+li>div{flex:1}
+.nm{font-weight:600;padding:0;min-height:32px;text-align:start}
+.cl{display:flex;flex-wrap:wrap;gap:6px}
+.cl span{display:inline-flex;max-width:100%;background:var(--mine);border-radius:10px}
+.cl button{font-weight:500;overflow-wrap:anywhere;text-align:start;padding:0 12px 0 0}
+.cl .tick{padding:0 10px 0 12px;flex:none}
+.tick i{display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--hot);border-radius:6px;font:700 15px/1 Figtree;color:transparent}
+[aria-checked=true] i{background:var(--hot);color:var(--hotink)}
+.got>button:last-child{text-decoration:line-through}
+.take{border:2px solid var(--hot);color:var(--hot);flex:none}
+.more{color:var(--soft);flex:none;padding:0 12px;border:1px solid var(--line)}
+.add{color:var(--hot);padding:0;margin-top:4px}
+#note{grid-column:1/-1;margin:0;font-size:18px;max-width:60ch}
+dialog{width:min(440px,calc(100vw - 24px));border:0;border-radius:16px;padding:22px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#06151cb3}
+dialog h2{border:0;padding:0;overflow-wrap:anywhere}
+label{display:block;font-weight:600;margin-top:14px}
+label input{margin-top:4px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.row .main{flex:1 1 130px}
+.row .del{color:var(--hot)}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--sky);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;gap:8px;align-items:center;min-height:52px;z-index:3}
+#undo{text-decoration:underline}
+</style>
+<div id="bar"><div class="wrap">
+<div id="tabs" role="group" aria-label="Pamja"><button id="t-all" data-v="all">Krejt lista</button><button id="t-open" data-v="open">Çka mungon</button><button id="t-who" data-v="who">Sipas emrit</button></div>
+<button id="copy">Kopjo për WhatsApp</button>
+</div></div>
+<main id="list" class="wrap"><p id="note">Po hapet lista…</p></main>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="f">
+<h2 id="dt"></h2>
+<label id="l-item">Artikulli<input id="i-item" maxlength="60" autocomplete="off"></label>
+<label id="l-who">Emri<input id="i-who" maxlength="40" list="names" autocomplete="off"></label>
+<label id="l-qty">Sa po blen<input id="i-qty" maxlength="30" placeholder="p.sh. 2 ose 2 kg" autocomplete="off"></label>
+<datalist id="names"></datalist>
+<div class="row"><button class="main" id="save">Ruaje</button><button type="button" id="cancel">Anulo</button><button type="button" class="del" id="del">Fshije</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Ktheje</button></div>
+
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['Ushqimi','Pije','Snacks','Për fëmijët','Kafe dhe çaj','Të tjera'];
+let db=null,items=null,claims=null,view='all',form=null,undoFn=null,tt;
+const store={get(){try{return localStorage.getItem('emri')||''}catch{return ''}},set(v){try{localStorage.setItem('emri',v)}catch{}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const of=id=>claims.filter(c=>c.item===id);
+const item=id=>items.find(i=>i.id===id);
+const key=s=>String(s).trim().toLocaleLowerCase('sq');
+const cats=()=>[...new Set([...CATS,...items.map(i=>i.cat)])];
+
+function people(){
+  const m=new Map();
+  for(const c of claims){if(!item(c.item))continue;const k=key(c.who);if(!m.has(k))m.set(k,{who:c.who,cs:[]});m.get(k).cs.push(c)}
+  return [...m.values()].sort((a,b)=>a.who.localeCompare(b.who,'sq'));
+}
+const chip=(c,label)=>`<span class="${c.got?'got':''}"><button class="tick" role="checkbox" aria-checked="${!!c.got}" aria-label="E blerë: ${esc(label)}" data-tick="${esc(c.id)}"><i>✓</i></button><button data-edit="${esc(c.id)}">${esc(label)}</button></span>`;
+const withQty=(a,q)=>q?a+' · '+q:a;
+
+function draw(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  if(!items||!claims)return;
+  const taken=items.filter(i=>of(i.id).length).length,left=items.length-taken;
+  $('count').textContent=!items.length?'Lista është e zbrazët':left?`${taken} nga ${items.length} artikuj janë marrë përsipër`:'Krejt artikujt janë marrë përsipër';
+  $('names').innerHTML=people().map(p=>`<option value="${esc(p.who)}">`).join('');
+  let h='';
+  if(view==='who'){
+    h=people().map(p=>`<section><h2>${esc(p.who)}<small>${p.cs.filter(c=>c.got).length}/${p.cs.length} të blera</small></h2><ul>${p.cs.map(c=>`<li><div class="cl">${chip(c,withQty(item(c.item).name,c.qty))}</div></li>`).join('')}</ul></section>`).join('')||'<p id="note">Askush s’ka marrë asgjë ende. Te “Krejt lista” shtyp “E marr unë”.</p>';
+  }else{
+    h=cats().map(cat=>{
+      const all=items.filter(i=>i.cat===cat),l=view==='open'?all.filter(i=>!of(i.id).length):all;
+      if(view==='open'&&!l.length)return '';
+      return `<section><h2>${esc(cat)}<small>${all.filter(i=>of(i.id).length).length}/${all.length}</small></h2><ul>${l.map(i=>{const cs=of(i.id);return `<li><div><button class="nm" data-item="${esc(i.id)}" aria-label="Ndrysho artikullin ${esc(i.name)}">${esc(i.name)}</button>${cs.length?`<div class="cl">${cs.map(c=>chip(c,withQty(c.who,c.qty))).join('')}</div>`:''}</div><button class="${cs.length?'more':'take'}" data-take="${esc(i.id)}" aria-label="${cs.length?'Edhe unë marr':'E marr unë'}: ${esc(i.name)}">${cs.length?'Edhe unë':'E marr unë'}</button></li>`}).join('')}</ul>${view==='all'?`<button class="add" data-add="${esc(cat)}">+ Shto artikull</button>`:''}</section>`}).join('')||'<p id="note">Nuk mungon asgjë. Çdo artikull e ka dikë që e blen.</p>';
+  }
+  const a=document.activeElement?.closest?.('#list button'),d=a&&Object.entries(a.dataset)[0];
+  $('list').innerHTML=h;
+  if(d)[...document.querySelectorAll(`#list [data-${d[0]}]`)].find(e=>e.dataset[d[0]]===d[1])?.focus({preventScroll:true});
+}
+
+function toast(m,undo){clearTimeout(tt);$('msg').textContent=m;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,undo?8000:5000)}
+async function run(fn){
+  if(!db){toast('Lista s’është e lidhur, ndryshimi nuk u ruajt.');return false}
+  try{await fn();return true}catch(e){console.error(e);toast('Nuk u ruajt. Kontrollo internetin dhe provo prapë.');return false}
+}
+const strip=({id,...d})=>d;
+
+// form: {kind:'claim'|'item', id?, item?, cat?}
+function open(fm,vals){
+  form=fm;const c=fm.kind==='claim';
+  const ex=fm.id&&(c?claims:items).find(x=>x.id===fm.id);
+  $('dt').textContent=c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':'Artikull i ri te '+fm.cat;
+  $('l-item').hidden=c;$('l-who').hidden=$('l-qty').hidden=!c;$('del').hidden=!ex;
+  $('i-item').value=vals?.[0]??(c?'':ex?.name||'');
+  $('i-who').value=vals?.[1]??(ex&&c?ex.who:store.get());
+  $('i-qty').value=vals?.[2]??(ex&&c?ex.qty||'':'');
+  if(!$('dlg').open)$('dlg').showModal();
+  (c?($('i-who').value?$('i-qty'):$('i-who')):$('i-item')).focus();
+}
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const fm=form,c=fm.kind==='claim',need=c?$('i-who'):$('i-item'),v=need.value.trim();
+  if(!v){need.value='';need.placeholder=c?'Shkruaje emrin':'Shkruaje artikullin';need.focus();return}
+  $('save').disabled=true;
+  const ok=await run(()=>{
+    if(c){
+      const qty=$('i-qty').value.trim();
+      if(fm.id)return db.doc('claims/'+fm.id).update({who:v,qty});
+      store.set(v);
+      return db.doc('claims/'+uid()).set({item:fm.item,who:v,qty,got:false,at:Date.now()});
+    }
+    if(fm.id)return db.doc('items/'+fm.id).update({name:v});
+    return db.doc('items/'+uid()).set({name:v,cat:fm.cat,order:Date.now()});
+  });
+  $('save').disabled=false;
+  if(ok)$('dlg').close();
+});
+$('del').onclick=async()=>{
+  const fm=form,c=fm.kind==='claim',x=(c?claims:items).find(y=>y.id===fm.id);
+  if(!x)return $('dlg').close();
+  const gone=c?[]:of(x.id),p=(c?'claims/':'items/')+x.id;
+  $('dlg').close();
+  if(await run(async()=>{for(const g of gone)await db.doc('claims/'+g.id).delete();await db.doc(p).delete()}))
+    toast(c?`U fshi: ${x.who}`:`U fshi: ${x.name}`,()=>run(async()=>{await db.doc(p).set(strip(x));for(const g of gone)await db.doc('claims/'+g.id).set(strip(g))}));
+};
+$('cancel').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>form=null);
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;draw()}};
+$('list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.take)open({kind:'claim',item:d.take});
+  else if(d.edit){const c=claims.find(x=>x.id===d.edit);if(c)open({kind:'claim',id:c.id,item:c.item})}
+  else if(d.item)open({kind:'item',id:d.item});
+  else if(d.add)open({kind:'item',cat:d.add});
+  else if(d.tick){const c=claims.find(x=>x.id===d.tick);if(c)run(()=>db.doc('claims/'+c.id).update({got:!c.got}))}
+};
+$('copy').onclick=async()=>{
+  if(!items||!claims)return toast('Lista s’është hapur ende.');
+  const miss=cats().map(c=>[c,items.filter(i=>i.cat===c&&!of(i.id).length)]).filter(x=>x[1].length);
+  const t=['*Lista për Batllavë*',...people().map(p=>`\n*${p.who}*\n`+p.cs.map(c=>`- ${item(c.item).name}${c.qty?': '+c.qty:''}${c.got?' ✓':''}`).join('\n')),miss.length?'\n*Mungojnë ende*\n'+miss.map(([c,l])=>`${c}: ${l.map(i=>i.name).join(', ')}`).join('\n'):'\nNuk mungon asgjë.'].join('\n');
+  try{await navigator.clipboard.writeText(t);toast('U kopjua. Ngjite në grupin e WhatsApp-it.')}catch{toast('Shfletuesi nuk lejoi kopjimin.')}
+};
+
+function fail(m){if(!items||!claims){$('count').textContent='Lista nuk u hap';$('note').textContent=m}}
+async function start(s){
+  if(s?.view)view=s.view;
+  let back=s?.form;
+  draw();
+  const timer=setTimeout(()=>fail('Po zgjat më shumë se zakonisht. Kontrollo internetin dhe hape faqen prapë.'),10000);
+  db=window.listaDb;
+  if(!db){clearTimeout(timer);return fail('Databaza s’është lidhur ende. Plotëso config.js.')}
+  const got=()=>{if(items&&claims){clearTimeout(timer);draw();if(back){const b=back;back=null;if(b.fm.kind!=='claim'||item(b.fm.item))open(b.fm,b.vals)}}};
+  const bad=e=>{console.error(e);clearTimeout(timer);fail('Lista nuk u hap. Kontrollo internetin dhe hape faqen prapë.')};
+  const rows=q=>q.docs.map(d=>({...d.data(),id:d.id}));
+  db.collection('items').onSnapshot(q=>{items=rows(q).sort((a,b)=>a.order-b.order);got()},bad);
+  db.collection('claims').onSnapshot(q=>{claims=rows(q).sort((a,b)=>a.at-b.at);got()},bad);
+}
+start({});
+}
+</script>
+</body>
+</html>
