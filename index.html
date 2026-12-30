@@ -9,36 +9,38 @@
 <meta property="og:description" content="Shkruaj emrin dhe sasinë te artikulli që po e merr ti.">
 <meta property="og:image" content="https://edonzeqiri.github.io/lista-per-mal/og.png">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:only light;--bg:light-dark(#fff,#0c1d26);--ink:light-dark(#10262f,#eaf3f5);--soft:light-dark(#54676f,#a3b7be);--line:light-dark(#d9e1e3,#24404c);--field:light-dark(#fff,#12303c);--sky:#1d4a2b;--hot:light-dark(#c8371c,#ff8a66);--hotink:light-dark(#fff,#2a0c04);--mine:light-dark(#fde6da,#4a2a20)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:#e9e9e0;--ink:#0a0a0a;--soft:#66665e;--line:#cbcbc1;--red:#dc0010}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Gabarito,Figtree,sans-serif;line-height:1.05;margin:0}
-button,input{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;background:none}
-input{width:100%;height:48px;border:1px solid var(--soft);border-radius:10px;padding:0 14px;background:var(--field)}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.main{background:var(--hot);color:var(--hotink)}
-.wrap{max-width:1100px;margin:auto;padding-inline:max(16px,4vw)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.35 "Inter Tight",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.03em}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:99px;padding:0 16px;cursor:pointer;background:none}
+input{width:100%;height:50px;border:1.5px solid var(--ink);border-radius:14px;padding:0 14px;background:#fff}
+:focus-visible{outline:3px solid #4a63ee;outline-offset:2px}
+.main{background:var(--ink);color:#fff;font-weight:600}
+.wrap{max-width:1060px;margin:auto;padding-inline:max(18px,4vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{position:relative;background:#79c0ee;color:#0c2a1a;overflow:hidden}
-header svg{position:absolute;inset:0;width:100%;height:100%}
-header .wrap{position:relative;padding-top:26px;padding-bottom:clamp(210px,28vw,300px)}
-h1{font-size:clamp(36px,7vw,52px)}
-#count{margin:6px 0 0;font-size:18px;font-weight:600}
+header .wrap{padding-top:24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(28px,7vw,44px)}
+#copy{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;background:var(--ink);color:#fff}
+#count{margin:4px 0 0;color:var(--soft)}
+header .pic{display:block;width:100%;height:clamp(130px,24vw,230px);border-radius:22px;margin-top:18px}
 </style>
-<header>
-<svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<header><div class="wrap">
+<div class="top"><h1>Lista për Batllavë</h1><button id="copy" aria-label="Kopjo listën për WhatsApp" title="Kopjo për WhatsApp"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M13 7V5.500A2.500 2.500 0 0 0 10.500 3h-5A2.500 2.500 0 0 0 3 5.500v5A2.500 2.500 0 0 0 5.500 13H7"/></svg></button></div>
+<p id="count" aria-live="polite">Po hapet lista…</p>
+<svg class="pic" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><linearGradient id="gs" x2="0" y2="1"><stop stop-color="#79c0ee"/><stop offset=".5" stop-color="#dff2fb"/></linearGradient><linearGradient id="gl" x2="0" y2="1"><stop stop-color="#9ccbe0"/><stop offset="1" stop-color="#4c8fb0"/></linearGradient>
 <pattern id="pt" width="34" height="26" patternUnits="userSpaceOnUse"><path d="M2 14a8 8 0 0 1 16 0zM19 26a8 8 0 0 1 15 0z" fill="#fff" opacity=".09"/><path d="M2 14h16q-8 8-16 0zM19 13q7 7 15 0v-2H19z" fill="#06200c" opacity=".2"/></pattern></defs>
-<path d="M0 0h1200v460H0z" fill="url(#gs)"/><g fill="#fff"><path transform="translate(660 132) scale(0.6)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/><path transform="translate(790 40) scale(1.25)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/><path transform="translate(1010 110) scale(0.9)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/></g>
+<path d="M0 0h1200v460H0z" fill="url(#gs)"/><g fill="#fff"><path transform="translate(660 132) scale(0.6)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/><path transform="translate(800 98) scale(.95)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/><path transform="translate(1010 110) scale(0.9)" d="M0 40Q-4 20 20 20 26-4 52 4 74-20 98 4 126-2 128 20 154 20 150 40Z"/></g>
 <path d="M0 205Q110 165 230 186T470 180 690 190 900 168 1200 196V330H0Z" fill="#7fa9b5"/>
 <path d="M0 232Q130 190 280 214T540 206Q640 216 720 206T960 190Q1090 176 1200 216V360H0Z" fill="#5c946f"/>
 <path d="M0 232Q130 190 280 214L330 250 180 262 0 290Z" fill="#c3b25a" opacity=".55"/>
@@ -52,48 +54,51 @@ h1{font-size:clamp(36px,7vw,52px)}
 <path d="M0 330Q170 290 320 322 440 340 450 400 440 440 400 460H0Z" fill="#235c30"/><path d="M0 330Q170 290 320 322 440 340 450 400 440 440 400 460H0Z" fill="url(#pt)"/>
 <path d="M396 300H560L580 308H410Z" fill="#4c8a35"/><path d="M400 232H505V302H400Z" fill="#fbfaf6"/><path d="M505 232 540 238V300L505 302Z" fill="#c9d0d2"/><path d="M394 226H508L546 233V239L508 233H394Z" fill="#e4e6e4"/><path d="M425 214H475V226H425Z" fill="#dfe3e2"/><g fill="#3d5966"><path d="M412 240h13v9h-13z"/><path d="M432 240h13v9h-13z"/><path d="M452 240h13v9h-13z"/><path d="M472 240h13v9h-13z"/><path d="M492 240h13v9h-13z"/><path d="M412 257h13v9h-13z"/><path d="M432 257h13v9h-13z"/><path d="M452 257h13v9h-13z"/><path d="M472 257h13v9h-13z"/><path d="M492 257h13v9h-13z"/><path d="M412 274h13v9h-13z"/><path d="M432 274h13v9h-13z"/><path d="M452 274h13v9h-13z"/><path d="M472 274h13v9h-13z"/><path d="M492 274h13v9h-13z"/><path d="M512 243l22 4v8l-22-3zM512 260l22 3v8l-22-2zM512 277l22 1v8l-22-1z"/></g><path d="M400 291H520V303H400Z" fill="#3a4147"/><path d="M408 294h20v7h-20zM434 294h20v7h-20zM460 294h20v7h-20z" fill="#ffd98a"/>
 <g transform="translate(692 300) scale(0.34)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g><g transform="translate(706 320) scale(0.42)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g><g transform="translate(714 346) scale(0.52)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g><g transform="translate(712 381) scale(0.64)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g><g transform="translate(696 428) scale(0.8)"><path d="M-30 22H52L64 30H-20Z" fill="#3f7d2c"/><path d="M0-30 34-34 60 18 30 22Z" fill="#23282c"/><path d="M0-30 30 22H-28Z" fill="#8a5a3a"/><path d="M0-30 34 24H27L0-20-25 24H-32Z" fill="#3a4147"/><path d="M-10 4H12V22H-10Z" fill="#ffd98a"/></g></svg>
-<div class="wrap"><h1>Lista për Batllavë</h1><p id="count" aria-live="polite">Po hapet lista…</p></div>
+</div>
 </header>
 <style>
-#bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-#bar .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-block:10px}
-#tabs{display:flex;flex:1 1 300px;gap:4px}
-#tabs button{flex:1;padding:0 8px;color:var(--soft);white-space:nowrap}
-#tabs [aria-pressed=true]{background:var(--sky);color:#fff}
-#copy{border:1px solid var(--soft);flex:1 0 auto}
-@media(min-width:700px){#tabs button,#copy{flex:none}}
-#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 48px;padding-block:28px 96px;align-items:start}
-h2{font-size:26px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
-h2 small{font:500 15px Figtree,sans-serif;color:var(--soft)}
+#bar{position:sticky;top:0;z-index:2;background:var(--bg)}
+#tabs{display:flex;gap:4px;padding-block:14px 10px}
+#tabs button{padding:0 14px;color:var(--soft);white-space:nowrap}
+#tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:380px){#tabs button{padding:0 11px;font-size:16px}}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px 56px;padding-block:18px 110px;align-items:start}
+h2{font-size:21px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:2px solid}
+h2 small{font:inherit;font-weight:500;letter-spacing:-.01em;opacity:.72}
+h2.miss{color:var(--red)}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:8px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
-li>div{flex:1}
-.nm{font-weight:600;padding:0;min-height:32px;text-align:start}
-.cl{display:flex;flex-wrap:wrap;gap:6px}
-.cl span{display:inline-flex;max-width:100%;background:var(--mine);border-radius:10px}
-.cl button{font-weight:500;overflow-wrap:anywhere;text-align:start;padding:0 12px 0 0}
-.cl .tick{padding:0 10px 0 12px;flex:none}
-.tick i{display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--hot);border-radius:6px;font:700 15px/1 Figtree;color:transparent}
-[aria-checked=true] i{background:var(--hot);color:var(--hotink)}
-.got>button:last-child{text-decoration:line-through}
-.take{border:2px solid var(--hot);color:var(--hot);flex:none}
-.more{color:var(--soft);flex:none;padding:0 12px;border:1px solid var(--line)}
-.add{color:var(--hot);padding:0;margin-top:4px}
-#note{grid-column:1/-1;margin:0;font-size:18px;max-width:60ch}
-dialog{width:min(440px,calc(100vw - 24px));border:0;border-radius:16px;padding:22px;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#06151cb3}
-dialog h2{border:0;padding:0;overflow-wrap:anywhere}
-label{display:block;font-weight:600;margin-top:14px}
-label input{margin-top:4px;font-weight:400}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.row .main{flex:1 1 130px}
-.row .del{color:var(--hot)}
-#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--sky);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;gap:8px;align-items:center;min-height:52px;z-index:3}
+li{border-bottom:1px solid var(--line)}
+.r{display:flex;align-items:center;gap:8px;min-height:50px}
+.nm{padding:0;text-align:start;overflow-wrap:anywhere;border-radius:6px}
+.free{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:0;text-align:start;border-radius:6px}
+.free b{font-weight:500;flex:1;overflow-wrap:anywhere}
+.free span{color:var(--soft);font-size:15px;flex:none}
+svg.i{flex:none;display:block}
+.l{flex:1;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+.pill{padding:0;display:inline-flex;align-items:center;text-align:start;max-width:100%}
+.pill span{background:var(--c);color:var(--t);border-radius:16px;padding:4px 12px;overflow-wrap:anywhere}
+.plus{padding:0 6px;color:var(--soft);font-size:15px;white-space:nowrap}
+.tick{flex:none;width:44px;padding:0;display:grid;place-items:center end}
+.nm.all,.got .pill span{text-decoration:line-through;color:var(--soft)}
+.got .pill span{background:#d9d9cf}
+.got .tick{color:#77776e}
+.add{padding:0;margin-top:4px;color:var(--soft);border-radius:6px}
+#note{grid-column:1/-1;margin:0;font-size:19px;max-width:50ch}
+dialog{width:min(430px,calc(100vw - 24px));border:0;border-radius:26px;padding:24px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0a0a0a99}
+dialog h2{border:0;padding:0;font-size:26px;overflow-wrap:anywhere}
+label{display:block;margin-top:16px}
+label input{margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.row .main{flex:1 1 130px;min-height:50px}
+.row .del{color:var(--red)}
+#ren{padding:0;margin-top:8px;color:var(--soft);text-decoration:underline;border-radius:6px;font-size:15px}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;border-radius:26px;padding:4px 8px 4px 20px;display:flex;gap:4px;align-items:center;min-height:52px;z-index:3}
+#msg{padding-block:8px;padding-inline-end:12px}
 #undo{text-decoration:underline}
 </style>
 <div id="bar"><div class="wrap">
 <div id="tabs" role="group" aria-label="Pamja"><button id="t-all" data-v="all">Krejt lista</button><button id="t-open" data-v="open">Çka mungon</button><button id="t-who" data-v="who">Sipas emrit</button></div>
-<button id="copy">Kopjo për WhatsApp</button>
 </div></div>
 <main id="list" class="wrap"><p id="note">Po hapet lista…</p></main>
 
@@ -104,6 +109,7 @@ label input{margin-top:4px;font-weight:400}
 <label id="l-qty">Sa po blen<input id="i-qty" maxlength="30" placeholder="p.sh. 2 ose 2 kg" autocomplete="off"></label>
 <datalist id="names"></datalist>
 <div class="row"><button class="main" id="save">Ruaje</button><button type="button" id="cancel">Anulo</button><button type="button" class="del" id="del">Fshije</button></div>
+<button type="button" id="ren">Ndrysho ose fshi artikullin</button>
 </form></dialog>
 <div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Ktheje</button></div>
 
@@ -127,7 +133,19 @@ function people(){
   for(const c of claims){if(!item(c.item))continue;const k=key(c.who);if(!m.has(k))m.set(k,{who:c.who,cs:[]});m.get(k).cs.push(c)}
   return [...m.values()].sort((a,b)=>a.who.localeCompare(b.who,'sq'));
 }
-const chip=(c,label)=>`<span class="${c.got?'got':''}"><button class="tick" role="checkbox" aria-checked="${!!c.got}" aria-label="E blerë: ${esc(label)}" data-tick="${esc(c.id)}"><i>✓</i></button><button data-edit="${esc(c.id)}">${esc(label)}</button></span>`;
+const COL=[['#ffee52','#0a0a0a'],['#0a0a0a','#fff'],['#dccffb','#0a0a0a'],['#c9294b','#fff'],['#4a63ee','#fff'],['#ffb27a','#0a0a0a'],['#a9e2bb','#0a0a0a'],['#0f5f59','#fff']];
+let color=new Map(); // ngjyra sipas radhës kur personi u shfaq së pari
+const sty=c=>{const [b,t]=COL[(color.get(key(c.who))||0)%COL.length];return `--c:${b};--t:${t}`};
+const CHECK='<svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg>';
+const DONE='<svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.400" fill="currentColor"/><path d="m8 12.300 2.700 2.700L16 9.500" stroke="#e9e9e0"/></svg>';
+const PLUS='<svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 8v8M8 12h8"/></svg>';
+const tick=(c,label)=>`<button class="tick" role="checkbox" aria-checked="${!!c.got}" aria-label="E blerë: ${esc(label)}" data-tick="${esc(c.id)}">${c.got?DONE:CHECK}</button>`;
+const pill=(c,t)=>`<button class="pill" style="${sty(c)}" data-edit="${esc(c.id)}"><span>${esc(t)}</span></button>`;
+function row(i){
+  const cs=of(i.id);
+  if(!cs.length)return `<li><button class="free" data-take="${esc(i.id)}"><b>${esc(i.name)}</b><span>E marr unë</span>${PLUS}</button></li>`;
+  return `<li>${cs.map((c,n)=>`<div class="r ${c.got?'got':''}"><div class="l">${n?'':`<button class="nm ${cs.every(x=>x.got)?'all':''}" data-take="${esc(i.id)}" aria-label="${esc(i.name)}, edhe unë marr">${esc(i.name)}</button>`}${pill(c,withQty(c.who,c.qty))}${n===cs.length-1?`<button class="plus" data-take="${esc(i.id)}" aria-label="Edhe unë marr: ${esc(i.name)}">+ edhe unë</button>`:''}</div>${tick(c,i.name+', '+c.who)}</div>`).join('')}</li>`;
+}
 const withQty=(a,q)=>q?a+' · '+q:a;
 
 function draw(){
@@ -136,14 +154,16 @@ function draw(){
   const taken=items.filter(i=>of(i.id).length).length,left=items.length-taken;
   $('count').textContent=!items.length?'Lista është e zbrazët':left?`${taken} nga ${items.length} artikuj janë marrë përsipër`:'Krejt artikujt janë marrë përsipër';
   $('names').innerHTML=people().map(p=>`<option value="${esc(p.who)}">`).join('');
+  color=new Map();for(const c of claims){const k=key(c.who);if(!color.has(k))color.set(k,color.size)}
   let h='';
   if(view==='who'){
-    h=people().map(p=>`<section><h2>${esc(p.who)}<small>${p.cs.filter(c=>c.got).length}/${p.cs.length} të blera</small></h2><ul>${p.cs.map(c=>`<li><div class="cl">${chip(c,withQty(item(c.item).name,c.qty))}</div></li>`).join('')}</ul></section>`).join('')||'<p id="note">Askush s’ka marrë asgjë ende. Te “Krejt lista” shtyp “E marr unë”.</p>';
+    h=people().map(p=>`<section><h2><span class="pill" style="${sty(p.cs[0])}"><span>${esc(p.who)}</span></span><small>${p.cs.filter(c=>c.got).length}/${p.cs.length} të blera</small></h2><ul>${p.cs.map(c=>`<li><div class="r ${c.got?'got':''}"><div class="l"><button class="nm ${c.got?'all':''}" data-edit="${esc(c.id)}">${esc(withQty(item(c.item).name,c.qty))}</button></div>${tick(c,item(c.item).name)}</div></li>`).join('')}</ul></section>`).join('')||'<p id="note">Askush s’ka marrë asgjë ende. Te “Krejt lista” shtyp artikullin që po e merr.</p>';
   }else{
     h=cats().map(cat=>{
       const all=items.filter(i=>i.cat===cat),l=view==='open'?all.filter(i=>!of(i.id).length):all;
       if(view==='open'&&!l.length)return '';
-      return `<section><h2>${esc(cat)}<small>${all.filter(i=>of(i.id).length).length}/${all.length}</small></h2><ul>${l.map(i=>{const cs=of(i.id);return `<li><div><button class="nm" data-item="${esc(i.id)}" aria-label="Ndrysho artikullin ${esc(i.name)}">${esc(i.name)}</button>${cs.length?`<div class="cl">${cs.map(c=>chip(c,withQty(c.who,c.qty))).join('')}</div>`:''}</div><button class="${cs.length?'more':'take'}" data-take="${esc(i.id)}" aria-label="${cs.length?'Edhe unë marr':'E marr unë'}: ${esc(i.name)}">${cs.length?'Edhe unë':'E marr unë'}</button></li>`}).join('')}</ul>${view==='all'?`<button class="add" data-add="${esc(cat)}">+ Shto artikull</button>`:''}</section>`}).join('')||'<p id="note">Nuk mungon asgjë. Çdo artikull e ka dikë që e blen.</p>';
+      const n=all.filter(i=>of(i.id).length).length;
+      return `<section><h2 class="${n<all.length?'miss':''}">${esc(cat)}<small>${n}/${all.length}</small></h2><ul>${l.map(row).join('')}</ul>${view==='all'?`<button class="add" data-add="${esc(cat)}">+ Shto artikull</button>`:''}</section>`}).join('')||'<p id="note">Nuk mungon asgjë. Çdo artikull e ka dikë që e blen.</p>';
   }
   const a=document.activeElement?.closest?.('#list button'),d=a&&Object.entries(a.dataset)[0];
   $('list').innerHTML=h;
@@ -162,7 +182,7 @@ function open(fm,vals){
   form=fm;const c=fm.kind==='claim';
   const ex=fm.id&&(c?claims:items).find(x=>x.id===fm.id);
   $('dt').textContent=c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':'Artikull i ri te '+fm.cat;
-  $('l-item').hidden=c;$('l-who').hidden=$('l-qty').hidden=!c;$('del').hidden=!ex;
+  $('l-item').hidden=c;$('l-who').hidden=$('l-qty').hidden=!c;$('del').hidden=!ex;$('ren').hidden=!(c&&!ex);
   $('i-item').value=vals?.[0]??(c?'':ex?.name||'');
   $('i-who').value=vals?.[1]??(ex&&c?ex.who:store.get());
   $('i-qty').value=vals?.[2]??(ex&&c?ex.qty||'':'');
@@ -195,6 +215,7 @@ $('del').onclick=async()=>{
   if(await run(async()=>{for(const g of gone)await db.doc('claims/'+g.id).delete();await db.doc(p).delete()}))
     toast(c?`U fshi: ${x.who}`:`U fshi: ${x.name}`,()=>run(async()=>{await db.doc(p).set(strip(x));for(const g of gone)await db.doc('claims/'+g.id).set(strip(g))}));
 };
+$('ren').onclick=()=>open({kind:'item',id:form.item});
 $('cancel').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>form=null);
 $('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
@@ -203,7 +224,6 @@ $('list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.take)open({kind:'claim',item:d.take});
   else if(d.edit){const c=claims.find(x=>x.id===d.edit);if(c)open({kind:'claim',id:c.id,item:c.item})}
-  else if(d.item)open({kind:'item',id:d.item});
   else if(d.add)open({kind:'item',cat:d.add});
   else if(d.tick){const c=claims.find(x=>x.id===d.tick);if(c)run(()=>db.doc('claims/'+c.id).update({got:!c.got}))}
 };
