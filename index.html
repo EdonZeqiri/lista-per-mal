@@ -64,6 +64,7 @@ header .pic{display:block;width:100%;height:clamp(130px,24vw,230px);border-radiu
 #tabs button{padding:0 14px;color:var(--soft);white-space:nowrap}
 #tabs [aria-pressed=true]{background:var(--ink);color:#fff}
 @media(max-width:380px){#tabs button{padding:0 11px;font-size:16px}}
+@media(max-width:345px){#tabs{gap:0}#tabs button{padding:0 9px;font-size:15px}}
 #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px 56px;padding-block:18px 110px;align-items:start}
 h2{font-size:21px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:2px solid}
 h2 small{font:inherit;font-weight:500;letter-spacing:-.01em;opacity:.72}
@@ -88,6 +89,15 @@ svg.i{flex:none;display:block}
 #hint p{margin:0;flex:1;max-width:52ch;color:var(--red);font-size:16px}
 #hint button{flex:none}
 .trash{color:var(--red)}
+.sum{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end}
+.sum p{margin:0;color:var(--soft)}
+.sum b{display:block;color:var(--ink);font-size:clamp(28px,8vw,40px);line-height:1.1;letter-spacing:-.03em;font-weight:700;font-variant-numeric:tabular-nums}
+.amt{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.neg{color:var(--red)}.pos{color:#1b6b35}
+.big{margin-top:16px;width:100%;min-height:50px}
+.wait{margin:22px 0 4px;color:var(--soft);font-size:16px}
+#err{margin:10px 0 0;color:var(--red);font-size:16px}
 #note{grid-column:1/-1;margin:0;font-size:19px;max-width:50ch}
 dialog{width:min(430px,calc(100vw - 24px));border:0;border-radius:26px;padding:24px;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0a0a0a99}
@@ -103,7 +113,7 @@ label input{margin-top:6px}
 #undo{text-decoration:underline}
 </style>
 <div id="bar"><div class="wrap">
-<div id="tabs" role="group" aria-label="Pamja"><button id="t-all" data-v="all">Krejt lista</button><button id="t-open" data-v="open">Çka mungon</button><button id="t-who" data-v="who">Sipas emrit</button></div>
+<div id="tabs" role="group" aria-label="Pamja"><button id="t-all" data-v="all">Lista</button><button id="t-open" data-v="open">Mungon</button><button id="t-who" data-v="who">Emrat</button><button id="t-exp" data-v="exp">Shpenzimet</button></div>
 </div></div>
 <div id="hint" class="wrap" hidden><p>Shtyp koshin për ta fshirë krejt artikullin, ose × te emri për ta hequr vetëm atë person.</p><button id="done" class="main">Përfundo</button></div>
 <main id="list" class="wrap"><p id="note">Po hapet lista…</p></main>
@@ -113,6 +123,9 @@ label input{margin-top:6px}
 <label id="l-item">Artikulli<input id="i-item" maxlength="60" autocomplete="off"></label>
 <label id="l-who">Emri<input id="i-who" maxlength="40" list="names" autocomplete="off"></label>
 <label id="l-qty">Sa po blen<input id="i-qty" maxlength="30" placeholder="p.sh. 2 ose 2 kg" autocomplete="off"></label>
+<label id="l-amt">Sa ke shpenzu (€)<input id="i-amt" maxlength="12" inputmode="decimal" placeholder="p.sh. 24,50" autocomplete="off"></label>
+<label id="l-note">Për çka (s’është e domosdoshme)<input id="i-note" maxlength="60" placeholder="p.sh. mishi" autocomplete="off"></label>
+<p id="err" role="alert" hidden></p>
 <datalist id="names"></datalist>
 <div class="row"><button class="main" id="save">Ruaje</button><button type="button" id="cancel">Anulo</button><button type="button" class="del" id="del">Fshije</button></div>
 <button type="button" id="ren">Ndrysho ose fshi artikullin</button>
@@ -126,7 +139,7 @@ label input{margin-top:6px}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=['Ushqimi','Pije','Snacks','Për fëmijët','Kafe dhe çaj','Të tjera','Çka me marrë prej shpisë'];
-let db=null,items=null,claims=null,view='all',form=null,del=false,undoFn=null,tt;
+let db=null,items=null,claims=null,exps=null,expErr=false,view='all',form=null,del=false,undoFn=null,tt;
 const store={get(){try{return localStorage.getItem('emri')||''}catch{return ''}},set(v){try{localStorage.setItem('emri',v)}catch{}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const of=id=>claims.filter(c=>c.item===id);
@@ -157,16 +170,58 @@ function row(i){
 }
 const withQty=(a,q)=>q?a+' · '+q:a;
 
+// Shumat ruhen në centë, që llogaritja të dalë e saktë deri në cent.
+const euro=c=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(c/100)+' €';
+function cents(t){
+  t=t.replace(/[€\s]/g,'');
+  if(!/^\d[\d.,]*$/.test(t))return null;
+  const i=Math.max(t.lastIndexOf(','),t.lastIndexOf('.')),dec=i<0?'':t.slice(i+1);
+  if(i>=0&&dec.length>3)return null;
+  const whole=dec.length===3||i<0?t:t.slice(0,i),frac=dec.length===3?'':dec;
+  if(!/^(\d+|\d{1,3}([.,]\d{3})+)$/.test(whole))return null;
+  const v=Number(whole.replace(/[.,]/g,''))*100+Number(frac.padEnd(2,'0'));
+  return v<=10000000?v:null;
+}
+// Secili që ka një shënim (edhe 0 €) merr pjesë barabar. Centët e mbetur i bartin ata që kanë paguar më së shumti.
+function settle(list){
+  const m=new Map();
+  for(const e of list){const k=key(e.who);if(!m.has(k))m.set(k,{who:e.who,paid:0});m.get(k).paid+=e.amount}
+  const ps=[...m.values()].sort((a,b)=>b.paid-a.paid||a.who.localeCompare(b.who,'sq'));
+  const total=ps.reduce((s,p)=>s+p.paid,0),base=ps.length?Math.floor(total/ps.length):0;
+  ps.forEach((p,i)=>p.bal=p.paid-base-(i<total-base*ps.length?1:0));
+  const give=ps.filter(p=>p.bal<0).map(p=>({who:p.who,c:-p.bal})),take=ps.filter(p=>p.bal>0).map(p=>({who:p.who,c:p.bal})),moves=[];
+  while(give.length&&take.length){
+    give.sort((a,b)=>b.c-a.c);take.sort((a,b)=>b.c-a.c);
+    const c=Math.min(give[0].c,take[0].c);
+    moves.push({from:give[0].who,to:take[0].who,c});
+    give[0].c-=c;take[0].c-=c;
+    if(!give[0].c)give.shift();if(!take[0].c)take.shift();
+  }
+  return {ps,total,moves,each:ps.length?total/ps.length:0};
+}
+const tag=w=>`<span class="pill" style="${sty({who:w})}"><span>${esc(w)}</span></span>`;
+function expView(){
+  if(!exps)return `<p id="note">${expErr?'Shpenzimet nuk u hapën. Databaza ende s’e ka tabelën e shpenzimeve, ose mungon interneti.':'Po hapen shpenzimet…'}</p>`;
+  const {ps,total,moves,each}=settle(exps),has=new Set(ps.map(p=>key(p.who)));
+  const wait=people().filter(p=>!has.has(key(p.who)));
+  const rows=exps.map(e=>`<li><div class="r"><div class="l"><button class="pill" style="${sty(e)}" data-exp="${esc(e.id)}" aria-label="Ndrysho shpenzimin: ${esc(e.who)}, ${euro(e.amount)}"><span>${esc(e.who)}</span></button>${e.note?`<span class="sub">${esc(e.note)}</span>`:''}</div><span class="amt">${euro(e.amount)}</span>${del?bin('rme',e.id,e.who+', '+euro(e.amount)):''}</div></li>`).join('');
+  return `<div class="sum"><p><b>${euro(total)}</b>gjithsej</p><p><b>${euro(Math.round(each))}</b>${ps.length?`për secilin, ndarë në ${ps.length} ${ps.length===1?'person':'veta'}`:'për secilin'}</p></div>
+<section><h2>Kush sa ka shpenzu</h2>${rows?`<ul>${rows}</ul>`:'<p class="wait">Ende s’ka shpenzime.</p>'}<button class="main big" data-newexp="">Shto shpenzim</button>${wait.length?`<p class="wait">Këta ende s’kanë shkru asgjë, prandaj s’janë në ndarje. Kush s’ka shpenzu, le ta shkruajë 0.</p><div class="l">${wait.map(p=>`<button class="pill" style="${sty(p)}" data-newexp="${esc(p.who)}"><span>+ ${esc(p.who)}</span></button>`).join('')}</div>`:''}</section>
+<section><h2>Kush kujt i jep</h2>${moves.length?`<ul>${moves.map(m=>`<li><div class="r"><div class="l">${tag(m.from)}<span class="sub">i jep</span>${tag(m.to)}</div><span class="amt">${euro(m.c)}</span></div></li>`).join('')}</ul>`:`<p class="wait">${ps.length>1?'Jeni barabar, askush s’i ka borxh askujt.':'Llogaritja del kur të kenë shkru së paku dy veta.'}</p>`}
+${ps.length>1?`<h2 style="margin-top:40px">Bilanci</h2><ul>${ps.map(p=>`<li><div class="r"><div class="l">${tag(p.who)}<span class="sub">ka shpenzu ${euro(p.paid)}</span></div><span class="amt ${p.bal<0?'neg':p.bal>0?'pos':''}">${p.bal<0?'jep '+euro(-p.bal):p.bal>0?'merr '+euro(p.bal):'barabar'}</span></div></li>`).join('')}</ul>`:''}</section>`;
+}
+
 function draw(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
-  document.querySelector('#hint p').textContent=view==='who'?'Shtyp koshin për t’ia hequr artikullin atij personi. Artikulli mbetet në listë.':'Shtyp koshin për ta fshirë krejt artikullin, ose × te emri për ta hequr vetëm atë person.';
+  document.querySelector('#hint p').textContent=view==='exp'?'Shtyp koshin për ta fshirë një shpenzim.':view==='who'?'Shtyp koshin për t’ia hequr artikullin atij personi. Artikulli mbetet në listë.':'Shtyp koshin për ta fshirë krejt artikullin, ose × te emri për ta hequr vetëm atë person.';
   if(!items||!claims)return;
   const taken=items.filter(i=>of(i.id).length).length,left=items.length-taken;
   $('count').textContent=!items.length?'Lista është e zbrazët':left?`${taken} nga ${items.length} artikuj janë marrë përsipër`:'Krejt artikujt janë marrë përsipër';
-  $('names').innerHTML=people().map(p=>`<option value="${esc(p.who)}">`).join('');
-  color=new Map();for(const c of claims){const k=key(c.who);if(!color.has(k))color.set(k,color.size)}
+  $('names').innerHTML=[...new Map([...claims,...(exps||[])].map(c=>[key(c.who),c.who])).values()].map(w=>`<option value="${esc(w)}">`).join('');
+  color=new Map();for(const c of [...claims,...(exps||[])]){const k=key(c.who);if(!color.has(k))color.set(k,color.size)}
   let h='';
-  if(view==='who'){
+  if(view==='exp')h=expView();
+  else if(view==='who'){
     h=people().map(p=>`<section><h2><span class="pill" style="${sty(p.cs[0])}"><span>${esc(p.who)}</span></span><small>${p.cs.filter(c=>c.got).length}/${p.cs.length} të blera</small></h2><ul>${p.cs.map(c=>`<li><div class="r ${c.got?'got':''}"><div class="l"><button class="nm ${c.got?'all':''}" data-edit="${esc(c.id)}">${esc(withQty(item(c.item).name,c.qty))}</button></div>${del?bin('rmc',c.id,item(c.item).name+', '+c.who):tick(c,item(c.item).name)}</div></li>`).join('')}</ul></section>`).join('')||'<p id="note">Askush s’ka marrë asgjë ende. Te “Krejt lista” shtyp artikullin që po e merr.</p>';
   }else{
     h=cats().map(cat=>{
@@ -189,22 +244,31 @@ const strip=({id,...d})=>d;
 
 // form: {kind:'claim'|'item', id?, item?, cat?}
 function open(fm,vals){
-  form=fm;const c=fm.kind==='claim';
-  const ex=fm.id&&(c?claims:items).find(x=>x.id===fm.id);
-  $('dt').textContent=c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':`Artikull i ri te “${fm.cat}”`;
-  $('l-item').hidden=c;$('l-who').hidden=$('l-qty').hidden=!c;$('del').hidden=!ex;$('ren').hidden=!(c&&!ex);
-  $('i-item').value=vals?.[0]??(c?'':ex?.name||'');
-  $('i-who').value=vals?.[1]??(ex&&c?ex.who:store.get());
+  form=fm;const c=fm.kind==='claim',x=fm.kind==='exp';
+  const ex=fm.id&&(x?exps:c?claims:items).find(x=>x.id===fm.id);
+  $('dt').textContent=x?(ex?'Ndrysho shpenzimin':'Shpenzim i ri'):c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':`Artikull i ri te “${fm.cat}”`;
+  $('l-item').hidden=c||x;$('l-who').hidden=!c&&!x;$('l-qty').hidden=!c;$('l-amt').hidden=$('l-note').hidden=!x;$('err').hidden=true;$('del').hidden=!ex;$('ren').hidden=!(c&&!ex);
+  $('i-item').value=vals?.[0]??(c||x?'':ex?.name||'');
+  $('i-amt').value=x&&ex?(ex.amount/100).toFixed(2).replace('.',','):'';$('i-note').value=x&&ex?ex.note||'':'';
+  $('i-who').value=vals?.[1]??(ex&&(c||x)?ex.who:fm.who||store.get());
   $('i-qty').value=vals?.[2]??(ex&&c?ex.qty||'':'');
   if(!$('dlg').open)$('dlg').showModal();
-  (c?($('i-who').value?$('i-qty'):$('i-who')):$('i-item')).focus();
+  (c||x?($('i-who').value?$(x?'i-amt':'i-qty'):$('i-who')):$('i-item')).focus();
 }
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
-  const fm=form,c=fm.kind==='claim',need=c?$('i-who'):$('i-item'),v=need.value.trim();
-  if(!v){need.value='';need.placeholder=c?'Shkruaje emrin':'Shkruaje artikullin';need.focus();return}
+  const fm=form,c=fm.kind==='claim',x=fm.kind==='exp',need=c||x?$('i-who'):$('i-item'),v=need.value.trim();
+  if(!v){need.value='';need.placeholder=c||x?'Shkruaje emrin':'Shkruaje artikullin';need.focus();return}
+  const amount=x?cents($('i-amt').value):0;
+  if(amount===null){$('err').textContent='Shkruaje shumën vetëm me numra, p.sh. 24,50. Nëse s’ke shpenzu, shkruaj 0.';$('err').hidden=false;$('i-amt').focus();return}
   $('save').disabled=true;
   const ok=await run(()=>{
+    if(x){
+      const d={who:v,amount,note:$('i-note').value.trim()};
+      if(fm.id)return db.doc('expenses/'+fm.id).update(d);
+      if(!fm.who)store.set(v);
+      return db.doc('expenses/'+uid()).set({...d,at:Date.now()});
+    }
     if(c){
       const qty=$('i-qty').value.trim();
       if(fm.id)return db.doc('claims/'+fm.id).update({who:v,qty});
@@ -217,6 +281,10 @@ $('f').addEventListener('submit',async e=>{
   $('save').disabled=false;
   if(ok)$('dlg').close();
 });
+async function removeExp(id){
+  const x=exps.find(e=>e.id===id);
+  if(x&&await run(()=>db.doc('expenses/'+id).delete()))toast(`U fshi: ${x.who}, ${euro(x.amount)}`,()=>run(()=>db.doc('expenses/'+id).set(strip(x))));
+}
 async function remove(c,id){ // c: vetëm shënimi i një personi, përndryshe krejt artikulli
   const x=(c?claims:items).find(y=>y.id===id);
   if(!x)return;
@@ -224,7 +292,7 @@ async function remove(c,id){ // c: vetëm shënimi i një personi, përndryshe k
   if(await run(async()=>{for(const g of gone)await db.doc('claims/'+g.id).delete();await db.doc(p).delete()}))
     toast(c?`U hoq: ${x.who}, ${item(x.item)?.name||''}`:`U fshi: ${x.name}${who?' ('+who+')':''}`,()=>run(async()=>{await db.doc(p).set(strip(x));for(const g of gone)await db.doc('claims/'+g.id).set(strip(g))}));
 }
-$('del').onclick=()=>{const fm=form;$('dlg').close();remove(fm.kind==='claim',fm.id)};
+$('del').onclick=()=>{const fm=form;$('dlg').close();fm.kind==='exp'?removeExp(fm.id):remove(fm.kind==='claim',fm.id)};
 const setDel=v=>{del=v;$('edit').setAttribute('aria-pressed',v);$('hint').hidden=!v;draw()};
 $('edit').onclick=()=>setDel(!del);
 $('done').onclick=()=>setDel(false);
@@ -235,18 +303,29 @@ $('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;draw()}};
 $('list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.rmi){b.disabled=true;remove(false,d.rmi).then(()=>b.disabled=false)}
+  if(d.rme){b.disabled=true;removeExp(d.rme).then(()=>b.disabled=false)}
+  else if('newexp' in d)open({kind:'exp',who:d.newexp});
+  else if(d.exp)open({kind:'exp',id:d.exp});
+  else if(d.rmi){b.disabled=true;remove(false,d.rmi).then(()=>b.disabled=false)}
   else if(d.rmc&&del){b.disabled=true;remove(true,d.rmc).then(()=>b.disabled=false)}
   else if(d.take)open({kind:'claim',item:d.take});
   else if(d.edit){const c=claims.find(x=>x.id===d.edit);if(c)open({kind:'claim',id:c.id,item:c.item})}
   else if(d.add)open({kind:'item',cat:d.add});
   else if(d.tick){const c=claims.find(x=>x.id===d.tick);if(c)run(()=>db.doc('claims/'+c.id).update({got:!c.got}))}
 };
+async function put(t){
+  try{await navigator.clipboard.writeText(t);toast('U kopjua. Ngjite në grupin e WhatsApp-it.')}catch{toast('Shfletuesi nuk lejoi kopjimin.')}
+}
 $('copy').onclick=async()=>{
   if(!items||!claims)return toast('Lista s’është hapur ende.');
+  if(view==='exp'){
+    if(!exps?.length)return toast('Ende s’ka shpenzime për kopjim.');
+    const {ps,total,moves,each}=settle(exps);
+    return put(['*Shpenzimet për Batllavë*',`Gjithsej ${euro(total)}, ${ps.length} veta, ${euro(Math.round(each))} secili`,'',...ps.map(p=>`- ${p.who} ka shpenzu ${euro(p.paid)}`),'','*Kush kujt i jep*',...(moves.length?moves.map(m=>`- ${m.from} i jep ${m.to}: ${euro(m.c)}`):['Jeni barabar.'])].join('\n'));
+  }
   const miss=cats().map(c=>[c,items.filter(i=>i.cat===c&&!of(i.id).length)]).filter(x=>x[1].length);
   const t=['*Lista për Batllavë*',...people().map(p=>`\n*${p.who}*\n`+p.cs.map(c=>`- ${item(c.item).name}${c.qty?': '+c.qty:''}${c.got?' ✓':''}`).join('\n')),miss.length?'\n*Mungojnë ende*\n'+miss.map(([c,l])=>`${c}: ${l.map(i=>i.name).join(', ')}`).join('\n'):'\nNuk mungon asgjë.'].join('\n');
-  try{await navigator.clipboard.writeText(t);toast('U kopjua. Ngjite në grupin e WhatsApp-it.')}catch{toast('Shfletuesi nuk lejoi kopjimin.')}
+  put(t);
 };
 
 function fail(m){if(!items||!claims){$('count').textContent='Lista nuk u hap';$('note').textContent=m}}
@@ -261,6 +340,7 @@ async function start(s){
   const bad=e=>{console.error(e);clearTimeout(timer);fail('Lista nuk u hap. Kontrollo internetin dhe hape faqen prapë.')};
   const rows=q=>q.docs.map(d=>({...d.data(),id:d.id}));
   db.collection('items').onSnapshot(q=>{items=rows(q).sort((a,b)=>a.order-b.order);got()},bad);
+  db.collection('expenses').onSnapshot(q=>{exps=rows(q).map(e=>({...e,amount:Number(e.amount)})).sort((a,b)=>a.at-b.at);got()},e=>{if(!expErr){console.error(e);expErr=true;draw()}});
   db.collection('claims').onSnapshot(q=>{claims=rows(q).sort((a,b)=>a.at-b.at);got()},bad);
 }
 start({});
