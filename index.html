@@ -72,14 +72,23 @@ h2.miss{color:var(--red)}
 ul{list-style:none;margin:0;padding:0}
 li{border-bottom:1px solid var(--line)}
 .r{display:flex;align-items:center;gap:8px;min-height:50px}
-.nm{padding:0;text-align:start;overflow-wrap:anywhere;border-radius:6px}
+.one,.nm,.pill span,.o .sub,.free b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{flex:0 1 auto;max-width:62%}
+.nm:only-child{max-width:100%}
+.o{flex:1;display:flex;align-items:center;gap:8px;min-height:50px;padding:0;text-align:start;border-radius:6px}
+.o .pill{flex:0 1 auto;min-height:0}
+.o .sub{flex:0 1 auto}
+.o .pill.k{flex:none;max-width:60%}
+.o .fix{flex:none}
 .free{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:0;text-align:start;border-radius:6px}
-.free b{font-weight:500;flex:1;overflow-wrap:anywhere}
+.free b{font-weight:500;flex:1}
 .free span{color:var(--soft);font-size:15px;flex:none}
 svg.i{flex:none;display:block}
 .l{flex:1;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
 .pill{padding:0;display:inline-flex;align-items:center;text-align:start;max-width:100%}
-.pill span{background:var(--c);color:var(--t);border-radius:16px;padding:4px 12px;overflow-wrap:anywhere}
+.pill span{display:block;background:var(--c);color:var(--t);border-radius:16px;padding:4px 12px}
+.pill.x span{border-radius:16px 0 0 16px;padding-inline-end:4px}
+.pill i{flex:none;font-style:normal;background:var(--c);color:var(--t);border-radius:0 16px 16px 0;padding:4px 12px 4px 4px}
 .tick{flex:none;width:44px;padding:0;display:grid;place-items:center end}
 .nm.all,.got .pill span{text-decoration:line-through;color:var(--soft)}
 .got .pill span{background:#d9d9cf}
@@ -103,11 +112,13 @@ dialog{width:min(430px,calc(100vw - 24px));border:0;border-radius:26px;padding:2
 dialog::backdrop{background:#0a0a0a99}
 dialog h2{border:0;padding:0;font-size:26px;overflow-wrap:anywhere}
 label{display:block;margin-top:16px}
-label input{margin-top:6px}
+label input,textarea{margin-top:6px}
+textarea{display:block;width:100%;min-height:50px;border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff;font:inherit;letter-spacing:inherit;color:inherit;resize:none;overflow:hidden;overflow-wrap:anywhere}
+#dlg:focus{outline:0}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
 .row .main{flex:1 1 130px;min-height:50px}
 .row .del{color:var(--red)}
-#ren{padding:0;margin-top:8px;color:var(--soft);text-decoration:underline;border-radius:6px;font-size:15px}
+#ren,#too{display:block;padding:0;margin-top:4px;color:var(--soft);text-decoration:underline;border-radius:6px;font-size:15px}
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;border-radius:26px;padding:4px 8px 4px 20px;display:flex;gap:4px;align-items:center;min-height:52px;z-index:3}
 #msg{padding-block:8px;padding-inline-end:12px}
 #undo{text-decoration:underline}
@@ -118,16 +129,17 @@ label input{margin-top:6px}
 <div id="hint" class="wrap" hidden><p>Shtyp koshin për ta fshirë krejt artikullin, ose × te emri për ta hequr vetëm atë person.</p><button id="done" class="main">Përfundo</button></div>
 <main id="list" class="wrap"><p id="note">Po hapet lista…</p></main>
 
-<dialog id="dlg" aria-labelledby="dt"><form id="f">
+<dialog id="dlg" tabindex="-1" aria-labelledby="dt"><form id="f">
 <h2 id="dt"></h2>
-<label id="l-item">Artikulli<input id="i-item" maxlength="60" autocomplete="off"></label>
+<label id="l-item">Artikulli<textarea id="i-item" rows="1" maxlength="60"></textarea></label>
 <label id="l-who">Emri<input id="i-who" maxlength="40" list="names" autocomplete="off"></label>
-<label id="l-qty">Sa po blen<input id="i-qty" maxlength="30" placeholder="p.sh. 2 ose 2 kg" autocomplete="off"></label>
+<label id="l-qty">Sa po blen<textarea id="i-qty" rows="1" maxlength="30" placeholder="p.sh. 2 ose 2 kg"></textarea></label>
 <label id="l-amt">Sa ke shpenzu (€)<input id="i-amt" maxlength="12" inputmode="decimal" placeholder="p.sh. 24,50" autocomplete="off"></label>
-<label id="l-note">Për çka (s’është e domosdoshme)<input id="i-note" maxlength="60" placeholder="p.sh. mishi" autocomplete="off"></label>
+<label id="l-note">Për çka (s’është e domosdoshme)<textarea id="i-note" rows="1" maxlength="60" placeholder="p.sh. mishi"></textarea></label>
 <p id="err" role="alert" hidden></p>
 <datalist id="names"></datalist>
 <div class="row"><button class="main" id="save">Ruaje</button><button type="button" id="cancel">Anulo</button><button type="button" class="del" id="del">Fshije</button></div>
+<button type="button" id="too">Edhe unë po e marr këtë</button>
 <button type="button" id="ren">Ndrysho ose fshi artikullin</button>
 </form></dialog>
 <div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Ktheje</button></div>
@@ -160,13 +172,14 @@ const DONE='<svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none
 const TRASH='<svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.9 12.500h9.200L17.500 7M10.300 10.800v5M13.700 10.800v5"/></svg>';
 const PLUS='<svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 8v8M8 12h8"/></svg>';
 const tick=(c,label)=>`<button class="tick" role="checkbox" aria-checked="${!!c.got}" aria-label="E blerë: ${esc(label)}" data-tick="${esc(c.id)}">${c.got?DONE:CHECK}</button>`;
-const pill=(c,t)=>`<button class="pill" style="${sty(c)}" data-edit="${esc(c.id)}"><span>${esc(t)}</span></button>`;
+const pill=(c,t)=>`<span class="pill" style="${sty(c)}"><span>${esc(t)}</span></span>`;
 const bin=(k,id,label)=>`<button class="tick trash" data-${k}="${esc(id)}" aria-label="Fshi: ${esc(label)}">${TRASH}</button>`;
 function row(i){
   const cs=of(i.id);
-  if(del)return `<li><div class="r"><div class="l"><span class="nm">${esc(i.name)}</span>${cs.map(c=>`<button class="pill" style="${sty(c)}" data-rmc="${esc(c.id)}" aria-label="Hiqe ${esc(c.who)} nga ${esc(i.name)}"><span>${esc(withQty(c.who,c.qty))} ×</span></button>`).join('')}</div>${bin('rmi',i.id,i.name)}</div></li>`;
+  if(del)return `<li>${(cs.length?cs:[null]).map((c,n)=>`<div class="r"><div class="o">${n?'':`<span class="nm">${esc(i.name)}</span>`}${c?`<button class="pill x" style="${sty(c)}" data-rmc="${esc(c.id)}" aria-label="Hiqe ${esc(c.who)} nga ${esc(i.name)}"><span>${esc(withQty(c.who,c.qty))}</span><i>×</i></button>`:''}</div>${n?'':bin('rmi',i.id,i.name)}</div>`).join('')}</li>`;
   if(!cs.length)return `<li><button class="free" data-take="${esc(i.id)}"><b>${esc(i.name)}</b><span>E marr unë</span>${PLUS}</button></li>`;
-  return `<li>${cs.map((c,n)=>`<div class="r ${c.got?'got':''}"><div class="l">${n?'':`<button class="nm ${cs.every(x=>x.got)?'all':''}" data-take="${esc(i.id)}" aria-label="${esc(i.name)}, edhe unë marr">${esc(i.name)}</button>`}${pill(c,withQty(c.who,c.qty))}</div>${tick(c,i.name+', '+c.who)}</div>`).join('')}</li>`;
+  const all=cs.every(x=>x.got)?'all':'';
+  return `<li>${cs.map((c,n)=>`<div class="r ${c.got?'got':''}"><button class="o" data-edit="${esc(c.id)}" aria-label="Hape: ${esc(i.name)}, ${esc(withQty(c.who,c.qty))}">${n?'':`<span class="nm ${all}">${esc(i.name)}</span>`}${pill(c,withQty(c.who,c.qty))}</button>${tick(c,i.name+', '+c.who)}</div>`).join('')}</li>`;
 }
 const withQty=(a,q)=>q?a+' · '+q:a;
 
@@ -199,16 +212,16 @@ function settle(list){
   }
   return {ps,total,moves,each:ps.length?total/ps.length:0};
 }
-const tag=w=>`<span class="pill" style="${sty({who:w})}"><span>${esc(w)}</span></span>`;
+const tag=(w,k='')=>`<span class="pill ${k}" style="${sty({who:w})}"><span>${esc(w)}</span></span>`;
 function expView(){
   if(!exps)return `<p id="note">${expErr?'Shpenzimet nuk u hapën. Databaza ende s’e ka tabelën e shpenzimeve, ose mungon interneti.':'Po hapen shpenzimet…'}</p>`;
   const {ps,total,moves,each}=settle(exps),has=new Set(ps.map(p=>key(p.who)));
   const wait=people().filter(p=>!has.has(key(p.who)));
-  const rows=exps.map(e=>`<li><div class="r"><div class="l"><button class="pill" style="${sty(e)}" data-exp="${esc(e.id)}" aria-label="Ndrysho shpenzimin: ${esc(e.who)}, ${euro(e.amount)}"><span>${esc(e.who)}</span></button>${e.note?`<span class="sub">${esc(e.note)}</span>`:''}</div><span class="amt">${euro(e.amount)}</span>${del?bin('rme',e.id,e.who+', '+euro(e.amount)):''}</div></li>`).join('');
+  const rows=exps.map(e=>`<li><div class="r"><button class="o" data-exp="${esc(e.id)}" aria-label="Hape shpenzimin: ${esc(e.who)}, ${euro(e.amount)}${e.note?', '+esc(e.note):''}">${tag(e.who,'k')}${e.note?`<span class="sub">${esc(e.note)}</span>`:''}</button><span class="amt">${euro(e.amount)}</span>${del?bin('rme',e.id,e.who+', '+euro(e.amount)):''}</div></li>`).join('');
   return `<div class="sum"><p><b>${euro(total)}</b>gjithsej</p><p><b>${euro(Math.round(each))}</b>${ps.length?`për secilin, ndarë në ${ps.length} ${ps.length===1?'person':'veta'}`:'për secilin'}</p></div>
 <section><h2>Kush sa ka shpenzu</h2>${rows?`<ul>${rows}</ul>`:'<p class="wait">Ende s’ka shpenzime.</p>'}<button class="main big" data-newexp="">Shto shpenzim</button>${wait.length?`<p class="wait">Këta ende s’kanë shkru asgjë, prandaj s’janë në ndarje. Kush s’ka shpenzu, le ta shkruajë 0.</p><div class="l">${wait.map(p=>`<button class="pill" style="${sty(p)}" data-newexp="${esc(p.who)}"><span>+ ${esc(p.who)}</span></button>`).join('')}</div>`:''}</section>
-<section><h2>Kush kujt i jep</h2>${moves.length?`<ul>${moves.map(m=>`<li><div class="r"><div class="l">${tag(m.from)}<span class="sub">i jep</span>${tag(m.to)}</div><span class="amt">${euro(m.c)}</span></div></li>`).join('')}</ul>`:`<p class="wait">${ps.length>1?'Jeni barabar, askush s’i ka borxh askujt.':'Llogaritja del kur të kenë shkru së paku dy veta.'}</p>`}
-${ps.length>1?`<h2 style="margin-top:40px">Bilanci</h2><ul>${ps.map(p=>`<li><div class="r"><div class="l">${tag(p.who)}<span class="sub">ka shpenzu ${euro(p.paid)}</span></div><span class="amt ${p.bal<0?'neg':p.bal>0?'pos':''}">${p.bal<0?'jep '+euro(-p.bal):p.bal>0?'merr '+euro(p.bal):'barabar'}</span></div></li>`).join('')}</ul>`:''}</section>`;
+<section><h2>Kush kujt i jep</h2>${moves.length?`<ul>${moves.map(m=>`<li><div class="r"><div class="o">${tag(m.from)}<span class="sub fix">i jep</span>${tag(m.to)}</div><span class="amt">${euro(m.c)}</span></div></li>`).join('')}</ul>`:`<p class="wait">${ps.length>1?'Jeni barabar, askush s’i ka borxh askujt.':'Llogaritja del kur të kenë shkru së paku dy veta.'}</p>`}
+${ps.length>1?`<h2 style="margin-top:40px">Bilanci</h2><ul>${ps.map(p=>`<li><div class="r"><div class="o">${tag(p.who)}<span class="sub fix">ka shpenzu ${euro(p.paid)}</span></div><span class="amt ${p.bal<0?'neg':p.bal>0?'pos':''}">${p.bal<0?'jep '+euro(-p.bal):p.bal>0?'merr '+euro(p.bal):'barabar'}</span></div></li>`).join('')}</ul>`:''}</section>`;
 }
 
 function draw(){
@@ -222,7 +235,7 @@ function draw(){
   let h='';
   if(view==='exp')h=expView();
   else if(view==='who'){
-    h=people().map(p=>`<section><h2><span class="pill" style="${sty(p.cs[0])}"><span>${esc(p.who)}</span></span><small>${p.cs.filter(c=>c.got).length}/${p.cs.length} të blera</small></h2><ul>${p.cs.map(c=>`<li><div class="r ${c.got?'got':''}"><div class="l"><button class="nm ${c.got?'all':''}" data-edit="${esc(c.id)}">${esc(withQty(item(c.item).name,c.qty))}</button></div>${del?bin('rmc',c.id,item(c.item).name+', '+c.who):tick(c,item(c.item).name)}</div></li>`).join('')}</ul></section>`).join('')||'<p id="note">Askush s’ka marrë asgjë ende. Te “Krejt lista” shtyp artikullin që po e merr.</p>';
+    h=people().map(p=>`<section><h2><span class="pill" style="${sty(p.cs[0])}"><span>${esc(p.who)}</span></span><small>${p.cs.filter(c=>c.got).length}/${p.cs.length} të blera</small></h2><ul>${p.cs.map(c=>`<li><div class="r ${c.got?'got':''}"><button class="o" data-edit="${esc(c.id)}"><span class="nm ${c.got?'all':''}">${esc(withQty(item(c.item).name,c.qty))}</span></button>${del?bin('rmc',c.id,item(c.item).name+', '+c.who):tick(c,item(c.item).name)}</div></li>`).join('')}</ul></section>`).join('')||'<p id="note">Askush s’ka marrë asgjë ende. Te “Krejt lista” shtyp artikullin që po e merr.</p>';
   }else{
     h=cats().map(cat=>{
       const all=items.filter(i=>i.cat===cat),l=view==='open'?all.filter(i=>!of(i.id).length):all;
@@ -242,18 +255,26 @@ async function run(fn){
 }
 const strip=({id,...d})=>d;
 
+// Fushat rriten me tekstin, që në modal të lexohet krejt. Enter e ruan, nuk hap rresht të ri.
+const grow=e=>{e.style.height='auto';if(e.scrollHeight)e.style.height=e.scrollHeight+3+'px'};
+document.querySelectorAll('#dlg textarea').forEach(e=>{
+  e.addEventListener('input',()=>{if(/[\r\n]/.test(e.value))e.value=e.value.replace(/\s*[\r\n]+\s*/g,' ');grow(e)});
+  e.addEventListener('keydown',k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();$('f').requestSubmit()}});
+});
 // form: {kind:'claim'|'item', id?, item?, cat?}
 function open(fm,vals){
   form=fm;const c=fm.kind==='claim',x=fm.kind==='exp';
   const ex=fm.id&&(x?exps:c?claims:items).find(x=>x.id===fm.id);
-  $('dt').textContent=x?(ex?'Ndrysho shpenzimin':'Shpenzim i ri'):c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':`Artikull i ri te “${fm.cat}”`;
-  $('l-item').hidden=c||x;$('l-who').hidden=!c&&!x;$('l-qty').hidden=!c;$('l-amt').hidden=$('l-note').hidden=!x;$('err').hidden=true;$('del').hidden=!ex;$('ren').hidden=!(c&&!ex);
+  $('dt').textContent=x?(ex?'Shpenzimi':'Shpenzim i ri'):c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':`Artikull i ri te “${fm.cat}”`;
+  $('l-item').hidden=c||x;$('l-who').hidden=!c&&!x;$('l-qty').hidden=!c;$('l-amt').hidden=$('l-note').hidden=!x;$('err').hidden=true;$('del').hidden=!ex;$('ren').hidden=!c;$('too').hidden=!(c&&ex);$('cancel').textContent=ex?'Mbylle':'Anulo';
   $('i-item').value=vals?.[0]??(c||x?'':ex?.name||'');
   $('i-amt').value=x&&ex?(ex.amount/100).toFixed(2).replace('.',','):'';$('i-note').value=x&&ex?ex.note||'':'';
-  $('i-who').value=vals?.[1]??(ex&&(c||x)?ex.who:fm.who||store.get());
+  $('i-who').value=vals?.[1]??(ex&&(c||x)?ex.who:fm.who||(fm.again?'':store.get()));
   $('i-qty').value=vals?.[2]??(ex&&c?ex.qty||'':'');
   if(!$('dlg').open)$('dlg').showModal();
-  (c||x?($('i-who').value?$(x?'i-amt':'i-qty'):$('i-who')):$('i-item')).focus();
+  document.querySelectorAll('#dlg textarea').forEach(grow);
+  if(ex)$('dlg').focus(); // hapet për lexim, pa e nxjerrë tastierën
+  else (c||x?($('i-who').value?$(x?'i-amt':'i-qty'):$('i-who')):$('i-item')).focus();
 }
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -296,6 +317,7 @@ $('del').onclick=()=>{const fm=form;$('dlg').close();fm.kind==='exp'?removeExp(f
 const setDel=v=>{del=v;$('edit').setAttribute('aria-pressed',v);$('hint').hidden=!v;draw()};
 $('edit').onclick=()=>setDel(!del);
 $('done').onclick=()=>setDel(false);
+$('too').onclick=()=>open({kind:'claim',item:form.item,again:true});
 $('ren').onclick=()=>open({kind:'item',id:form.item});
 $('cancel').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>form=null);
