@@ -112,7 +112,8 @@ dialog{width:min(430px,calc(100vw - 24px));border:0;border-radius:26px;padding:2
 dialog::backdrop{background:#0a0a0a99}
 dialog h2{border:0;padding:0;font-size:26px;overflow-wrap:anywhere}
 label{display:block;margin-top:16px}
-label input,textarea{margin-top:6px}
+label input,textarea,select{margin-top:6px}
+select{display:block;width:100%;height:50px;border:1.5px solid var(--ink);border-radius:14px;padding:0 42px 0 14px;font:inherit;letter-spacing:inherit;color:inherit;text-overflow:ellipsis;cursor:pointer;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%230a0a0a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center}
 textarea{display:block;width:100%;min-height:50px;border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff;font:inherit;letter-spacing:inherit;color:inherit;resize:none;overflow:hidden;overflow-wrap:anywhere}
 #dlg:focus{outline:0}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
@@ -132,6 +133,7 @@ textarea{display:block;width:100%;min-height:50px;border:1.5px solid var(--ink);
 <dialog id="dlg" tabindex="-1" aria-labelledby="dt"><form id="f">
 <h2 id="dt"></h2>
 <label id="l-item">Artikulli<textarea id="i-item" rows="1" maxlength="60"></textarea></label>
+<label id="l-sel">Emri<select id="i-sel"></select></label>
 <label id="l-who">Emri<input id="i-who" maxlength="40" list="names" autocomplete="off"></label>
 <label id="l-qty">Sa po blen<textarea id="i-qty" rows="1" maxlength="30" placeholder="p.sh. 2 ose 2 kg"></textarea></label>
 <label id="l-amt">Sa ke shpenzu (€)<input id="i-amt" maxlength="12" inputmode="decimal" placeholder="p.sh. 24,50" autocomplete="off"></label>
@@ -224,13 +226,16 @@ function expView(){
 ${ps.length>1?`<h2 style="margin-top:40px">Bilanci</h2><ul>${ps.map(p=>`<li><div class="r"><div class="o">${tag(p.who)}<span class="sub fix">ka shpenzu ${euro(p.paid)}</span></div><span class="amt ${p.bal<0?'neg':p.bal>0?'pos':''}">${p.bal<0?'jep '+euro(-p.bal):p.bal>0?'merr '+euro(p.bal):'barabar'}</span></div></li>`).join('')}</ul>`:''}</section>`;
 }
 
+const names=()=>[...new Map([...claims,...(exps||[])].map(c=>[key(c.who),c.who])).values()].sort((a,b)=>a.localeCompare(b,'sq'));
+const other=()=>$('i-sel').value==='+';
+
 function draw(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   document.querySelector('#hint p').textContent=view==='exp'?'Shtyp koshin për ta fshirë një shpenzim.':view==='who'?'Shtyp koshin për t’ia hequr artikullin atij personi. Artikulli mbetet në listë.':'Shtyp koshin për ta fshirë krejt artikullin, ose × te emri për ta hequr vetëm atë person.';
   if(!items||!claims)return;
   const taken=items.filter(i=>of(i.id).length).length,left=items.length-taken;
   $('count').textContent=!items.length?'Lista është e zbrazët':left?`${taken} nga ${items.length} artikuj janë marrë përsipër`:'Krejt artikujt janë marrë përsipër';
-  $('names').innerHTML=[...new Map([...claims,...(exps||[])].map(c=>[key(c.who),c.who])).values()].map(w=>`<option value="${esc(w)}">`).join('');
+  $('names').innerHTML=names().map(w=>`<option value="${esc(w)}">`).join('');
   color=new Map();for(const c of [...claims,...(exps||[])]){const k=key(c.who);if(!color.has(k))color.set(k,color.size)}
   let h='';
   if(view==='exp')h=expView();
@@ -261,23 +266,36 @@ document.querySelectorAll('#dlg textarea').forEach(e=>{
   e.addEventListener('input',()=>{if(/[\r\n]/.test(e.value))e.value=e.value.replace(/\s*[\r\n]+\s*/g,' ');grow(e)});
   e.addEventListener('keydown',k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();$('f').requestSubmit()}});
 });
+$('i-sel').onchange=()=>{$('err').hidden=true;$('l-who').hidden=!other();if(other()){$('i-who').value='';$('i-who').focus()}};
 // form: {kind:'claim'|'item', id?, item?, cat?}
 function open(fm,vals){
   form=fm;const c=fm.kind==='claim',x=fm.kind==='exp';
   const ex=fm.id&&(x?exps:c?claims:items).find(x=>x.id===fm.id);
   $('dt').textContent=x?(ex?'Shpenzimi':'Shpenzim i ri'):c?item(fm.item)?.name||'':ex?'Ndrysho artikullin':`Artikull i ri te “${fm.cat}”`;
-  $('l-item').hidden=c||x;$('l-who').hidden=!c&&!x;$('l-qty').hidden=!c;$('l-amt').hidden=$('l-note').hidden=!x;$('err').hidden=true;$('del').hidden=!ex;$('ren').hidden=!c;$('too').hidden=!(c&&ex);$('cancel').textContent=ex?'Mbylle':'Anulo';
+  $('l-item').hidden=c||x;$('l-sel').hidden=!x;$('l-qty').hidden=!c;$('l-amt').hidden=$('l-note').hidden=!x;$('err').hidden=true;$('del').hidden=!ex;$('ren').hidden=!c;$('too').hidden=!(c&&ex);$('cancel').textContent=ex?'Mbylle':'Anulo';
   $('i-item').value=vals?.[0]??(c||x?'':ex?.name||'');
   $('i-amt').value=x&&ex?(ex.amount/100).toFixed(2).replace('.',','):'';$('i-note').value=x&&ex?ex.note||'':'';
   $('i-who').value=vals?.[1]??(ex&&(c||x)?ex.who:fm.who||(fm.again?'':store.get()));
   $('i-qty').value=vals?.[2]??(ex&&c?ex.qty||'':'');
   if(!$('dlg').open)$('dlg').showModal();
+  if(x){
+    const ns=names(),cur=ns.find(n=>key(n)===key($('i-who').value));
+    $('i-sel').innerHTML=(cur?'':'<option value="">Zgjidh emrin</option>')+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="+">Emër tjetër…</option>';
+    $('i-sel').value=cur||(ns.length?'':'+');
+  }
+  $('l-who').hidden=!c&&!(x&&other());
   document.querySelectorAll('#dlg textarea').forEach(grow);
   if(ex)$('dlg').focus(); // hapet për lexim, pa e nxjerrë tastierën
-  else (c||x?($('i-who').value?$(x?'i-amt':'i-qty'):$('i-who')):$('i-item')).focus();
+  else if(x)$(other()?'i-who':$('i-sel').value?'i-amt':'i-sel').focus();
+  else (c?($('i-who').value?$('i-qty'):$('i-who')):$('i-item')).focus();
 }
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(form.kind==='exp'){
+    if(!other())$('i-who').value=$('i-sel').value;
+    else{const k=key($('i-who').value),same=names().find(n=>key(n)===k);if(same)$('i-who').value=same}
+    if(!$('i-who').value.trim()){$('err').textContent=other()?'Shkruaje emrin.':'Zgjidhe emrin.';$('err').hidden=false;$(other()?'i-who':'i-sel').focus();return}
+  }
   const fm=form,c=fm.kind==='claim',x=fm.kind==='exp',need=c||x?$('i-who'):$('i-item'),v=need.value.trim();
   if(!v){need.value='';need.placeholder=c||x?'Shkruaje emrin':'Shkruaje artikullin';need.focus();return}
   const amount=x?cents($('i-amt').value):0;
